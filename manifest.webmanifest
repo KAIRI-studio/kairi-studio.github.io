@@ -1,11 +1,11 @@
 {
-  "name": "CASTOR",
-  "short_name": "CASTOR",
+  "name": "KAIRI STUDIO",
+  "short_name": "KAIRI",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#172b49",
-  "theme_color": "#172b49",
+  "background_color": "#f8f7f3",
+  "theme_color": "#20344a",
   "icons": [
     {
       "src": "/castor/assets/castor-home-icon-v3.png",
