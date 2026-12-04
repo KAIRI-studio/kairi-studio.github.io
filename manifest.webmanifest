@@ -8,7 +8,13 @@
   "theme_color": "#20344a",
   "icons": [
     {
-      "src": "/castor/assets/castor-home-icon-v3.png",
+      "src": "/kairi-studio-favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/kairi-studio-home-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
