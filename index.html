@@ -47,6 +47,17 @@
 .subject.english{background:#fff0bc}.keyvisual.abc-key{background:#52deef}.abc-key>img{object-fit:contain}
 .game-heading .game-goal{font-size:14px;font-weight:650;line-height:1.55;margin:0 0 5px;color:var(--ink)}
 @media(max-width:700px){.game-heading .game-goal{font-size:13px}}
+
+.game-filters:not([hidden]){display:flex;align-items:end;flex-wrap:wrap;gap:12px 24px;margin-bottom:10px}
+.grade-picker{border:0;margin:0;padding:0;min-width:0}
+.grade-picker legend,.subject-picker{font-size:14px;font-weight:700}
+.grade-picker legend{padding:0;margin-bottom:6px}
+.grade-options{display:flex;flex-wrap:wrap;gap:5px}
+.grade-options button,.subject-picker select,#clear-filters{font:inherit;color:var(--ink);background:#fff;border:1px solid #b4c0c7;border-radius:7px;min-height:44px;padding:6px 12px;cursor:pointer}
+.grade-options button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.subject-picker select{display:block;margin-top:6px}
+#clear-filters{margin-bottom:16px}
+@media(max-width:500px){.grade-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.grade-picker{width:100%}.grade-options button{padding-inline:2px}.subject-picker{display:flex;align-items:center;gap:10px}.subject-picker select{margin-top:0}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kairi-studio.github.io/#studio","name":"KAIRI_studio","alternateName":"カイリスタジオ","url":"https://kairi-studio.github.io/","parentOrganization":{"@type":"Organization","name":"CASTOR","url":"https://castor-label.github.io/"}},{"@type":"CollectionPage","@id":"https://kairi-studio.github.io/#page","url":"https://kairi-studio.github.io/","name":"小学生向け無料学習ゲーム | KAIRI_studio","description":"九九の暗唱・漢字の読み・算数の計算・社会の知識・英語のアルファベット・ローマ字入力を遊びながら練習できる、小学生向け無料ブラウザゲーム。","inLanguage":"ja","publisher":{"@id":"https://kairi-studio.github.io/#studio"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","item":{"@type":"VideoGame","name":"タイピングキッチン","url":"https://kairi-studio.github.io/typing-kitchen/","mainEntityOfPage":"https://kairi-studio.github.io/castor/typing-kitchen.html","image":"https://kairi-studio.github.io/castor/assets/typing-kitchen-keyvisual.webp","description":"ローマ字を打って料理を作る、小学生向けの無料タイピングゲーム。パソコンのキーボードで、2分間に何皿届けられるか挑戦できます。","inLanguage":"ja","isAccessibleForFree":true,"genre":["学習ゲーム","タイピング","ローマ字"],"gamePlatform":"パソコンのブラウザ"},"position":1},{"@type":"ListItem","item":{"@type":"VideoGame","name":"ABCれんしゅう","url":"https://kairi-studio.github.io/abc-renshu/","mainEntityOfPage":"https://kairi-studio.github.io/castor/abc-renshu.html","image":"https://kairi-studio.github.io/abc-renshu/assets/icons/abc-512.png","description":"アルファベットを初めて学ぶ小学生向けの無料ゲーム。大文字・小文字・読み方をカードで覚え、10問のクイズで確かめられます。","inLanguage":"ja","isAccessibleForFree":true,"genre":["学習ゲーム","英語","アルファベット"]},"position":2},{"@type":"ListItem","position":3,"item":{"@type":"VideoGame","name":"九九コレクト","url":"https://kairi-studio.github.io/kuku-collect/","mainEntityOfPage":"https://kairi-studio.github.io/castor/kuku-collect.html","image":"https://kairi-studio.github.io/castor/assets/kuku-illustrated-cover.webp","description":"九九の暗唱と穴うめ問題でポイントをため、仲間を集める無料ブラウザゲーム。","inLanguage":"ja","isAccessibleForFree":true,"genre":["学習ゲーム","算数","九九","収集ゲーム"]}},{"@type":"ListItem","position":4,"item":{"@type":"VideoGame","name":"せんごく ようかい 合戦","url":"https://kairi-studio.github.io/sengoku-yokai/","mainEntityOfPage":"https://kairi-studio.github.io/castor/sengoku-yokai.html","image":"https://kairi-studio.github.io/sengoku-yokai/assets/title-logo-v080.webp","description":"小学3〜6年生向けの社会クイズと武将の収集・合戦を楽しむ無料ブラウザゲーム。","inLanguage":"ja","isAccessibleForFree":true,"genre":["学習ゲーム","社会","戦略ゲーム"]}},{"@type":"ListItem","position":5,"item":{"@type":"VideoGame","name":"漢字クエスト","alternateName":"CASTOR KANJI QUEST","url":"https://kairi-studio.github.io/kanji-quest/","mainEntityOfPage":"https://kairi-studio.github.io/castor/kanji-quest.html","image":"https://kairi-studio.github.io/castor/assets/kanji-quest-keyvisual-card.webp","description":"小学校1〜6年生の漢字の読みを3択バトルで練習する無料ブラウザゲーム。","inLanguage":"ja","isAccessibleForFree":true,"genre":["学習ゲーム","漢字"]}},{"@type":"ListItem","position":6,"item":{"@type":"VideoGame","name":"サボテン工場","alternateName":"CACTUS FACTORY","url":"https://kairi-studio.github.io/cactus-factory/","mainEntityOfPage":"https://kairi-studio.github.io/castor/cactus-factory.html","image":"https://kairi-studio.github.io/castor/assets/cactus-factory-logo.webp","description":"算数の計算チャレンジでサボテンを育てて集める無料ブラウザゲーム。","inLanguage":"ja","isAccessibleForFree":true,"genre":["学習ゲーム","算数","育成ゲーム"]}}]}}]}
@@ -59,31 +70,40 @@
 <main class="wrap">
 <section class="intro" aria-labelledby="intro-title"><h1 id="intro-title">あそびながら、<wbr>まなぼう。</h1><p>九九・漢字・計算・社会・アルファベット・タイピングを、ゲームでれんしゅう。</p><p class="intro-note">小学生むけ・むりょう・インストールいらず</p></section>
 <section id="games" aria-label="がくしゅうゲームを えらぶ">
-<div class="filters" role="group" aria-label="きょうかで えらぶ">
-<button class="filter" type="button" data-subject="all" aria-pressed="true" aria-controls="game-list">すべて</button>
-<button class="filter" type="button" data-subject="japanese" aria-pressed="false" aria-controls="game-list">こくご</button>
-<button class="filter" type="button" data-subject="math" aria-pressed="false" aria-controls="game-list">さんすう</button>
-<button class="filter" type="button" data-subject="social" aria-pressed="false" aria-controls="game-list">しゃかい</button>
-<button class="filter" type="button" data-subject="english" aria-pressed="false" aria-controls="game-list">えいご</button>
-<button class="filter" type="button" data-subject="typing" aria-pressed="false" aria-controls="game-list">タイピング</button>
+<div class="game-filters" hidden>
+<fieldset class="grade-picker"><legend>がくねんで えらぶ</legend>
+<div class="grade-options">
+<button type="button" data-grade="all" aria-pressed="true" aria-controls="game-list">すべて</button>
+<button type="button" data-grade="1" aria-pressed="false" aria-controls="game-list">1年生</button>
+<button type="button" data-grade="2" aria-pressed="false" aria-controls="game-list">2年生</button>
+<button type="button" data-grade="3" aria-pressed="false" aria-controls="game-list">3年生</button>
+<button type="button" data-grade="4" aria-pressed="false" aria-controls="game-list">4年生</button>
+<button type="button" data-grade="5" aria-pressed="false" aria-controls="game-list">5年生</button>
+<button type="button" data-grade="6" aria-pressed="false" aria-controls="game-list">6年生</button>
+</div></fieldset>
+<label class="subject-picker">きょうかで えらぶ
+<select id="subject-filter" aria-controls="game-list">
+<option value="all">すべての きょうか</option><option value="japanese">こくご</option><option value="math">さんすう</option><option value="social">しゃかい</option><option value="english">えいご</option><option value="typing">タイピング</option>
+</select></label>
 </div>
 <p class="filter-status" id="filter-status" role="status" aria-live="polite"></p>
+<button id="clear-filters" type="button" hidden>すべての ゲームを みる</button>
 <div class="games" id="game-list">
-<article class="game" id="kuku-collect" data-subject="math"><div class="game-heading"><p class="subject-line"><span class="subject math">さんすう</span></p><h2>九九コレクト</h2><p class="game-goal">九九を 声に出して おぼえる</p><p class="game-note">小学2年生ごろから</p></div><div class="keyvisual"><img src="/castor/assets/kuku-illustrated-cover.webp" width="600" height="680" alt="九九コレクト。おへやに集まったぽてまる、すみすけ、ちくり" style="width:100%;height:100%;object-fit:contain"></div><div class="game-body"><p class="game-description">1〜9の段から えらんで、いいかたを きこう。あなうめで たしかめると、なかまを あつめられるよ。</p><a class="play" href="https://kairi-studio.github.io/kuku-collect/" aria-label="九九コレクトを無料であそぶ">あそぶ<span aria-hidden="true">→</span></a><a class="learn-more" href="/castor/kuku-collect.html" aria-label="九九コレクトの学習内容と遊び方を見る">くわしくみる →</a></div></article>
-<article class="game" id="cactus-factory" data-subject="math"><div class="game-heading"><p class="subject-line"><span class="subject math">さんすう</span></p><h2>サボテン工場</h2><p class="game-goal">たし算・ひき算を れんしゅう</p><p class="game-note">小学1・2年生 ／ じかんなしも えらべる</p></div>
+<article class="game" id="kuku-collect" data-grades="2 3 4 5 6" data-subject="math"><div class="game-heading"><p class="subject-line"><span class="subject math">さんすう</span></p><h2>九九コレクト</h2><p class="game-goal">九九を 声に出して おぼえる</p><p class="game-note">小学2年生ごろから</p></div><div class="keyvisual"><img src="/castor/assets/kuku-illustrated-cover.webp" width="600" height="680" alt="九九コレクト。おへやに集まったぽてまる、すみすけ、ちくり" style="width:100%;height:100%;object-fit:contain"></div><div class="game-body"><p class="game-description">1〜9の段から えらんで、いいかたを きこう。あなうめで たしかめると、なかまを あつめられるよ。</p><a class="play" href="https://kairi-studio.github.io/kuku-collect/" aria-label="九九コレクトを無料であそぶ">あそぶ<span aria-hidden="true">→</span></a><a class="learn-more" href="/castor/kuku-collect.html" aria-label="九九コレクトの学習内容と遊び方を見る">くわしくみる →</a></div></article>
+<article class="game" id="cactus-factory" data-grades="1 2" data-subject="math"><div class="game-heading"><p class="subject-line"><span class="subject math">さんすう</span></p><h2>サボテン工場</h2><p class="game-goal">たし算・ひき算を れんしゅう</p><p class="game-note">小学1・2年生 ／ じかんなしも えらべる</p></div>
 <div class="keyvisual cactus-key" role="img" aria-label="サボテン工場：温室に並ぶ、パンク・みどり・つきサボテンのキービジュアル"><img class="cactus-logo" src="/castor/assets/cactus-factory-logo.webp" alt="" width="1619" height="971"><div class="cactus-cast" aria-hidden="true"><img src="/castor/assets/cactus-factory-punk.png" alt="" width="1187" height="1325"><img src="/castor/assets/cactus-factory-normal.png" alt="" width="1150" height="1284"><img src="/castor/assets/cactus-factory-moon.png" alt="" width="1187" height="1325"></div></div>
 <div class="game-body"><p class="game-description">3つの こたえから えらぼう。正解すると サボテンが はやく そだつよ。</p><a class="play" href="https://kairi-studio.github.io/cactus-factory/" aria-label="サボテン工場を無料であそぶ">あそぶ<span aria-hidden="true">→</span></a><a class="learn-more" href="/castor/cactus-factory.html" aria-label="サボテン工場の学習内容と遊び方を見る">くわしくみる →</a></div>
 </article>
-<article class="game" id="kanji-quest" data-subject="japanese"><div class="game-heading"><p class="subject-line"><span class="subject">こくご</span></p><h2>漢字クエスト</h2><p class="game-goal">学年に合った 漢字の読みを れんしゅう</p><p class="game-note">小学1〜6年生 ／ 1回10問</p></div>
+<article class="game" id="kanji-quest" data-grades="1 2 3 4 5 6" data-subject="japanese"><div class="game-heading"><p class="subject-line"><span class="subject">こくご</span></p><h2>漢字クエスト</h2><p class="game-goal">学年に合った 漢字の読みを れんしゅう</p><p class="game-note">小学1〜6年生 ／ 1回10問</p></div>
 <div class="keyvisual"><img src="/castor/assets/kanji-quest-keyvisual-card.webp" alt="漢字クエスト：SOTAたちがドラゴンと戦う冒険のキービジュアル" width="1173" height="1341" fetchpriority="high"></div>
 <div class="game-body"><p class="game-description">学年を えらんで、3つの よみかたから こたえを えらぼう。正解すると モンスターに こうげき！</p><a class="play" href="https://kairi-studio.github.io/kanji-quest/" aria-label="漢字クエストを無料であそぶ">あそぶ<span aria-hidden="true">→</span></a><a class="learn-more" href="/castor/kanji-quest.html" aria-label="漢字クエストの学習内容と遊び方を見る">くわしくみる →</a></div>
 </article>
-<article class="game" id="sengoku-yokai" data-subject="social"><div class="game-heading"><p class="subject-line"><span class="subject social">しゃかい</span></p><h2>せんごく ようかい 合戦</h2><p class="game-goal">地図・くらし・歴史を クイズで ふりかえる</p><p class="game-note">小学3〜6年生 ／ パソコンがおすすめ</p></div><div class="keyvisual"><img src="/castor/assets/sengoku-illustrated-cover.webp" width="600" height="680" alt="せんごく ようかい 合戦。戦場に立つのぶながとかっぱ" style="width:100%;height:100%;object-fit:contain"></div><div class="game-body"><p class="game-description">3・4年生と 5・6年生の クイズから えらぼう。正解で こばんを ためて、合戦の なかまを あつめよう。</p><a class="play" href="https://kairi-studio.github.io/sengoku-yokai/" aria-label="せんごく ようかい 合戦を無料であそぶ">あそぶ<span aria-hidden="true">→</span></a><a class="learn-more" href="/castor/sengoku-yokai.html" aria-label="せんごく ようかい 合戦の学習内容と遊び方を見る">くわしくみる →</a></div></article>
-<article class="game" id="abc-renshu" data-subject="english">
+<article class="game" id="sengoku-yokai" data-grades="3 4 5 6" data-subject="social"><div class="game-heading"><p class="subject-line"><span class="subject social">しゃかい</span></p><h2>せんごく ようかい 合戦</h2><p class="game-goal">地図・くらし・歴史を クイズで ふりかえる</p><p class="game-note">小学3〜6年生 ／ パソコンがおすすめ</p></div><div class="keyvisual"><img src="/castor/assets/sengoku-illustrated-cover.webp" width="600" height="680" alt="せんごく ようかい 合戦。戦場に立つのぶながとかっぱ" style="width:100%;height:100%;object-fit:contain"></div><div class="game-body"><p class="game-description">3・4年生と 5・6年生の クイズから えらぼう。正解で こばんを ためて、合戦の なかまを あつめよう。</p><a class="play" href="https://kairi-studio.github.io/sengoku-yokai/" aria-label="せんごく ようかい 合戦を無料であそぶ">あそぶ<span aria-hidden="true">→</span></a><a class="learn-more" href="/castor/sengoku-yokai.html" aria-label="せんごく ようかい 合戦の学習内容と遊び方を見る">くわしくみる →</a></div></article>
+<article class="game" id="abc-renshu" data-grades="1 2 3" data-subject="english">
 <div class="game-heading"><p class="subject-line"><span class="subject english">えいご</span></p><h2>ABCれんしゅう</h2><p class="game-goal">大文字・小文字と アルファベットの名前を おぼえる</p><p class="game-note">はじめての えいご</p></div>
 <div class="keyvisual abc-key"><img src="https://kairi-studio.github.io/abc-renshu/assets/icons/abc-512.png" width="512" height="512" alt="水色の背景に青・ピンク・オレンジのABC"></div>
 <div class="game-body"><p class="game-description">A〜Eの 5文字から はじめられるよ。カードを 見て、10問の クイズで たしかめよう。</p><a class="play" href="https://kairi-studio.github.io/abc-renshu/" aria-label="ABCれんしゅうを無料であそぶ">あそぶ<span aria-hidden="true">→</span></a><a class="learn-more" href="/castor/abc-renshu.html" aria-label="ABCれんしゅうの学習内容と遊び方を見る">くわしくみる →</a></div></article>
-<article class="game" id="typing-kitchen" data-subject="typing">
+<article class="game" id="typing-kitchen" data-grades="3 4 5 6" data-subject="typing">
 <div class="game-heading"><p class="subject-line"><span class="subject typing">タイピング</span></p><h2>タイピングキッチン</h2><p class="game-goal">キーボードで ローマ字入力を れんしゅう</p><p class="game-note"><strong>あそべるのは パソコンだけ</strong></p></div>
 <div class="keyvisual typing-key"><div class="typing-cover"><img class="typing-cover-art" src="/castor/assets/typing-kitchen-keyvisual.webp" width="840" height="960" alt="洋食店のアナグマ、キツネ、クマが、キーボードの向こうでオムライスを差し出す"><img class="typing-cover-logo" src="https://kairi-studio.github.io/typing-kitchen/assets/diner-title-logo.webp" width="780" height="520" alt="" decoding="async"></div></div>
 <div class="game-body"><p class="game-description">画面の ローマ字を うって 料理を つくろう。2分で 何さら とどけられるかな？</p><a class="play" href="https://kairi-studio.github.io/typing-kitchen/" aria-label="タイピングキッチンを無料であそぶ">あそぶ<span aria-hidden="true">→</span></a><a class="learn-more" href="/castor/typing-kitchen.html" aria-label="タイピングキッチンの遊び方を見る">くわしくみる →</a></div></article>
@@ -101,15 +121,38 @@
 <script>
 (function(){
   'use strict';
-  const filters=Array.from(document.querySelectorAll('.filter[data-subject]'));
-  const games=Array.from(document.querySelectorAll('.game[data-subject]'));
-  const status=document.getElementById('filter-status');
-  filters.forEach(function(button){button.addEventListener('click',function(){
-    const subject=button.dataset.subject;
-    filters.forEach(function(filter){filter.setAttribute('aria-pressed',String(filter===button));});
-    games.forEach(function(game){game.hidden=subject!=='all'&&game.dataset.subject!==subject;});
-    status.textContent=subject==='all'?'すべての ゲームを ひょうじしています。':button.textContent+'の ゲームを ひょうじしています。';
-  });});
+  const controls = document.querySelector('.game-filters');
+  const grades = controls.querySelectorAll('[data-grade]');
+  const subject = document.getElementById('subject-filter');
+  const games = document.querySelectorAll('.game[data-grades]');
+  const status = document.getElementById('filter-status');
+  const clear = document.getElementById('clear-filters');
+  let grade = 'all';
+
+  function render() {
+    let count = 0;
+    for (const game of games) {
+      const matchesGrade = grade === 'all' || game.dataset.grades.split(' ').includes(grade);
+      game.hidden = !matchesGrade || (subject.value !== 'all' && game.dataset.subject !== subject.value);
+      if (!game.hidden) count++;
+    }
+    for (const button of grades) button.setAttribute('aria-pressed', String(button.dataset.grade === grade));
+    clear.hidden = count > 0;
+    status.textContent = count ? 'ゲーム ' + count + '本' : 'この くみあわせの ゲームは まだ ありません。';
+  }
+  for (const button of grades) button.addEventListener('click', () => {
+    grade = button.dataset.grade;
+    render();
+  });
+  subject.addEventListener('change', render);
+  clear.addEventListener('click', () => {
+    grade = 'all';
+    subject.value = 'all';
+    render();
+    grades[0].focus();
+  });
+  controls.hidden = false;
+  render();
 })();
 </script>
 </body>
