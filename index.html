@@ -124,16 +124,27 @@
   const controls = document.querySelector('.game-filters');
   const grades = controls.querySelectorAll('[data-grade]');
   const subject = document.getElementById('subject-filter');
-  const games = document.querySelectorAll('.game[data-grades]');
+  const games = Array.from(document.querySelectorAll('.game[data-grades]'));
+  const options = Array.from(subject.options);
   const status = document.getElementById('filter-status');
   const clear = document.getElementById('clear-filters');
   let grade = 'all';
 
+  function matchesGrade(game) {
+    return grade === 'all' || game.dataset.grades.split(' ').includes(grade);
+  }
+
+  function updateSubjects() {
+    const selected = subject.value;
+    const available = new Set(games.filter(matchesGrade).map(game => game.dataset.subject));
+    subject.replaceChildren(...options.filter(option => option.value === 'all' || available.has(option.value)));
+    subject.value = available.has(selected) ? selected : 'all';
+  }
+
   function render() {
     let count = 0;
     for (const game of games) {
-      const matchesGrade = grade === 'all' || game.dataset.grades.split(' ').includes(grade);
-      game.hidden = !matchesGrade || (subject.value !== 'all' && game.dataset.subject !== subject.value);
+      game.hidden = !matchesGrade(game) || (subject.value !== 'all' && game.dataset.subject !== subject.value);
       if (!game.hidden) count++;
     }
     for (const button of grades) button.setAttribute('aria-pressed', String(button.dataset.grade === grade));
@@ -142,18 +153,22 @@
   }
   for (const button of grades) button.addEventListener('click', () => {
     grade = button.dataset.grade;
+    updateSubjects();
     render();
   });
   subject.addEventListener('change', render);
   clear.addEventListener('click', () => {
     grade = 'all';
+    updateSubjects();
     subject.value = 'all';
     render();
     grades[0].focus();
   });
+  updateSubjects();
   controls.hidden = false;
   render();
 })();
 </script>
 </body>
 </html>
+
