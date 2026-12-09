@@ -1,0 +1,19 @@
+// Merge inside the shared Firestore database documents block before release.
+match /prefectureBoards/{board}/entries/{uid} {
+  function validBoard() {
+    return board.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(ten|all)$');
+  }
+  function validResult() {
+    let d = request.resource.data;
+    return d.keys().hasOnly(['name','correct','ms','value','updatedAt'])
+      && d.name is string && d.name.size() >= 1 && d.name.size() <= 8
+      && d.correct is int && d.correct >= 0
+      && d.correct <= (board.matches('.*-ten$') ? 10 : 47)
+      && d.ms is int && d.ms >= 0 && d.ms < 1000000000
+      && d.value == d.correct * 1000000000 - d.ms && d.updatedAt == request.time;
+  }
+  allow read: if request.auth != null && validBoard();
+  allow create: if request.auth != null && request.auth.uid == uid && validBoard() && validResult();
+  allow update: if request.auth != null && request.auth.uid == uid && validBoard() && validResult()
+    && request.resource.data.value > resource.data.value;
+}

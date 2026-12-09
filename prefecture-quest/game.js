@@ -1,0 +1,141 @@
+"use strict";
+const names = "北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県".split(" ");
+const readings = "ほっかいどう あおもりけん いわてけん みやぎけん あきたけん やまがたけん ふくしまけん いばらきけん とちぎけん ぐんまけん さいたまけん ちばけん とうきょうと かながわけん にいがたけん とやまけん いしかわけん ふくいけん やまなしけん ながのけん ぎふけん しずおかけん あいちけん みえけん しがけん きょうとふ おおさかふ ひょうごけん ならけん わかやまけん とっとりけん しまねけん おかやまけん ひろしまけん やまぐちけん とくしまけん かがわけん えひめけん こうちけん ふくおかけん さがけん ながさきけん くまもとけん おおいたけん みやざきけん かごしまけん おきなわけん".split(" ");
+const regions = ["北海道","東北","関東","中部","近畿","中国","四国","九州・沖縄"];
+const ends = [1,7,14,23,30,35,39,47];
+const ids = names.map((_,i)=>i+1);
+const region = id=>ends.findIndex(end=>id<=end);
+const members = r=>ids.filter(id=>region(id)===r);
+const modes={learn:"おぼえる",ten:"チャレンジ",all:"全国制覇",review:"復習",rank:"ランキング",settings:"設定"};
+const keys={store:"kairi.prefectureQuest.v1"};
+const fresh=()=>({version:1,seen:[],missed:[],scores:{ten:[],all:[]},sound:true});
+function valid(s){
+  const group=a=>Array.isArray(a)&&a.length<=47&&a.every(id=>ids.includes(id))&&new Set(a).size===a.length;
+  return s?.version===1&&group(s.seen)&&group(s.missed)&&typeof s.sound==="boolean"&&["ten","all"].every(m=>Array.isArray(s.scores?.[m])&&s.scores[m].length<=50&&s.scores[m].every(e=>Number.isInteger(e.correct)&&e.correct>=0&&e.correct<=(m==="ten"?10:47)&&Number.isSafeInteger(e.ms)&&e.ms>=0));
+}
+let records=fresh(), storageError=false;
+try{const s=JSON.parse(localStorage.getItem(keys.store));if(valid(s))records=s;}catch{storageError=true}
+function save(){try{localStorage.setItem(keys.store,JSON.stringify(records));document.dispatchEvent(new Event("kairi-save"));}catch{storageError=true}}
+function add(list,id){if(!list.includes(id))list.push(id)}
+function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=s=>document.querySelector(s), body=$("#body"), home=$("#home"),panel=$("#panel");
+const ruby=id=>'<ruby>'+names[id-1]+'<rt>'+readings[id-1]+'</rt></ruby>';
+const clock=ms=>(ms/1000).toFixed(1)+"秒";
+const compare=(a,b)=>b.correct-a.correct||a.ms-b.ms;
+let round=null, active="", audio, timer, enlarged=true;
+function button(text,fn,parent=body,kind="btn"){const b=document.createElement("button");b.type="button";b.className=kind;b.innerHTML=text;b.onclick=fn;parent.append(b);return b}
+function menu(){
+ clearInterval(timer);round=null;active="";panel.hidden=true;home.hidden=false;home.querySelector("button").focus({preventScroll:true});
+}
+function screen(mode,title,count=""){
+ active=mode;home.hidden=true;panel.hidden=false;$("#mode").textContent=modes[mode];$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
+}
+$("#back").onclick=()=>{if(!round||confirm("途中でタイトルにもどる？"))menu()};
+function chime(ok){
+ if(!records.sound)return;
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});(ok?[659,880,1047]:[349,294]).forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.075;o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.start(t);o.stop(t+.16)})}catch{}
+}
+function map(target,onPick,highlight,wrong=0){
+ const box=document.createElement("div");box.className="map";box.append($("#atlas").content.cloneNode(true));body.append(box);
+ const svg=box.firstElementChild, areas=[...svg.querySelectorAll(".prefecture")];
+ // Resolve the actual touch coordinates before mobile browsers adjust small targets.
+ if(onPick){
+  let start=null;
+  svg.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")start=[e.clientX,e.clientY]});
+  svg.addEventListener("pointerup",e=>{
+   if(e.pointerType!=="touch"||!start)return;
+   const moved=Math.hypot(e.clientX-start[0],e.clientY-start[1]);start=null;
+   if(moved>10)return;
+   const area=document.elementFromPoint(e.clientX,e.clientY)?.closest(".prefecture");
+   if(area&&svg.contains(area))onPick(Number(area.dataset.code));
+  });
+ }
+ const base=svg.getScreenCTM().inverse();
+ const points=[];
+ for(const g of areas){
+  const id=Number(g.dataset.code);
+  g.classList.toggle("target",id===highlight);g.classList.toggle("wrong",id===wrong);
+  if(onPick){g.setAttribute("role","button");g.setAttribute("tabindex","0");g.setAttribute("aria-label",names[id-1]);g.onclick=()=>onPick(id);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPick(id)}}}
+  if(region(id)===region(target)){
+   const shapes=[...g.querySelectorAll("polygon,path")];const shape=shapes.sort((a,b)=>{const x=a.getBBox(),y=b.getBBox();return y.width*y.height-x.width*x.height})[0];
+   const b=shape.getBBox(),t=base.multiply(shape.getScreenCTM());points.push(new DOMPoint(b.x,b.y).matrixTransform(t),new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(t));
+  }
+ }
+ // Okinawa is drawn in an inset. Focus that inset separately from mainland Kyushu.
+ function fit(){
+  if(!enlarged){svg.setAttribute("viewBox","0 0 1000 1000");return}
+  let pts=points;
+  if(region(target)===7){
+   const group=areas.find(g=>+g.dataset.code===target);
+   const shapes=target===47?[group]:areas.filter(g=>+g.dataset.code>=40&&+g.dataset.code<=46).map(g=>[...g.querySelectorAll("polygon,path")].sort((a,b)=>{const x=a.getBBox(),y=b.getBBox();return y.width*y.height-x.width*x.height})[0]);
+   svg.setAttribute("viewBox","0 0 1000 1000");
+   pts=shapes.flatMap(s=>{const b=s.getBBox(),m=svg.getScreenCTM().inverse().multiply(s.getScreenCTM());return [new DOMPoint(b.x,b.y).matrixTransform(m),new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(m)]});
+  }
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+  svg.setAttribute("viewBox",[x-w*.14-4,y-h*.14-4,w*1.28+8,h*1.28+8].join(" "));
+ }
+ fit();
+ const tools=document.createElement("div");tools.className="map-tools";body.append(tools);const label=document.createElement("strong");label.className="tag";tools.append(label);
+ const zoom=button("",()=>{enlarged=!enlarged;fit();update()},tools);function update(){label.textContent=enlarged?regions[region(target)]+"地方の地図":"全国の地図";zoom.textContent=enlarged?"全国を見る":"地方を拡大"}update();
+ return svg;
+}
+function learnMenu(){
+ screen("learn","どの地方を おぼえる？",records.seen.length+" / 47");
+ const grid=document.createElement("div");grid.className="buttons two";body.append(grid);
+ regions.forEach((name,r)=>button(name+"<br><small>"+members(r).filter(id=>records.seen.includes(id)).length+" / "+members(r).length+"</small>",()=>{enlarged=true;learn(members(r)[0])},grid));
+}
+function learn(id){
+ add(records.seen,id);save();screen("learn",ruby(id),regions[region(id)]);
+ map(id,learn,id);const row=document.createElement("div");row.className="compact";body.append(row);
+ const group=members(region(id)),i=group.indexOf(id);
+ button("地方をえらぶ",learnMenu,row);button(i===group.length-1?"地方一覧へ":"次の県へ →",()=>i===group.length-1?learnMenu():learn(group[i+1]),row,"btn primary");
+}
+function begin(mode){
+ const order=shuffle(mode==="review"?records.missed:ids).slice(0,mode==="ten"?10:47);
+ if(!order.length){screen(mode,"復習は ばっちり！");body.insertAdjacentHTML("beforeend","<p>まちがえた都道府県が、ここに集まるよ。</p>");button("10問にチャレンジ",()=>begin("ten"));return}
+ round={mode,order,index:0,correct:0,started:performance.now(),answered:false,tapFirst:Math.random()<.5};enlarged=true;question();
+ clearInterval(timer);timer=setInterval(()=>{if(round)$("#count").textContent=(round.index+1)+" / "+round.order.length+"　"+clock(performance.now()-round.started)},200);
+}
+function question(){
+ const r=round,id=r.order[r.index],tap=(r.index%2===0)===r.tapFirst;r.answered=false;
+ screen(r.mode,tap?ruby(id)+"は どこ？":"色のついた都道府県は？",(r.index+1)+" / "+r.order.length);
+ const svg=map(id,tap?answer:null,tap?0:id);
+ const choices=document.createElement("div");choices.className="buttons";body.append(choices);
+ if(!tap){
+ const near=shuffle(members(region(id)).filter(n=>n!==id));const others=[...near,...shuffle(ids.filter(n=>region(n)!==region(id)))].slice(0,2);
+ shuffle([id,...others]).forEach(n=>button(ruby(n),()=>answer(n),choices,"btn answer"));
+ }else choices.innerHTML='<p class="tag">地図の上で 場所をタップしよう。</p>';
+ function answer(n){
+ if(r!==round||r.answered)return;r.answered=true;const ok=n===id;chime(ok);
+ if(ok){r.correct++;if(r.mode==="review")records.missed=records.missed.filter(x=>x!==id)}else add(records.missed,id);
+ save();svg.querySelector('[data-code="'+id+'"]')?.classList.add("target");if(!ok)svg.querySelector('[data-code="'+n+'"]')?.classList.add("wrong");
+ const finishedAt=performance.now();if(r.index===r.order.length-1){clearInterval(timer);r.ms=Math.round(finishedAt-r.started);$("#count").textContent=clock(r.ms)}
+ choices.innerHTML='<div role="status" class="feedback '+(ok?"good":"bad")+'"><b>'+(ok?"せいかい！":"おしい！")+'</b>　正解は '+ruby(id)+(ok?"":"<br><small>えらんだ答え　"+ruby(n)+"</small>")+'</div>';
+ const next=button(r.index+1===r.order.length?"結果を見る":"次の問題へ →",()=>{if(++r.index===r.order.length)finish(r);else question()},choices,"btn primary");next.focus({preventScroll:true});next.scrollIntoView({block:"nearest"});
+ }
+}
+function finish(r){
+ clearInterval(timer);round=null;let best=false;
+ if(r.mode!=="review"){const line={correct:r.correct,ms:r.ms},history=records.scores[r.mode];best=!history.length||compare(line,history[0])<0;history.push(line);history.sort(compare);history.splice(50);save()}
+ screen(r.mode,best?"自己ベスト更新！":"クエスト完了！");
+ body.insertAdjacentHTML("beforeend",'<p class="stat">'+r.correct+' / '+r.order.length+'</p><p>正解数　・　タイム '+clock(r.ms)+'</p>');
+ if(storageError)body.insertAdjacentHTML("beforeend",'<p class="warn">この環境では記録を保存できません。設定から記録を書き出せます。</p>');
+ if(r.mode!=="review")window.offerRanking(r);
+ if(records.missed.length)button("まちがえた県を復習",()=>begin("review"));
+ button("もう一度あそぶ",()=>begin(r.mode));button("タイトルへ",menu);
+}
+function rankings(mode="ten"){
+ screen("rank","この端末のランキング");const row=document.createElement("div");row.className="compact";body.append(row);["ten","all"].forEach(m=>button(modes[m],()=>rankings(m),row,m===mode?"btn primary":"btn"));
+ button("みんなの月間ランキング",()=>window.monthlyBoard(mode));
+ const history=records.scores[mode];const list=document.createElement("ol");list.className="list";body.append(list);
+ if(!history.length)body.insertAdjacentHTML("beforeend","<p>まだ記録がありません。</p>");
+ history.forEach(e=>{const li=document.createElement("li");li.textContent=e.correct+"問正解　"+clock(e.ms);list.append(li)});
+}
+function settings(){
+ screen("settings","音と 学習記録");button("セーブ・復元コード",()=>window.openCloudSave());button("効果音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});
+ body.insertAdjacentHTML("beforeend","<p>このブラウザに記録を保存します。機種変更の前に、記録をファイルに保存してね。</p>");
+ button("記録をファイルに保存",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kairi-prefecture-quest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ body.insertAdjacentHTML("beforeend",'<label class="file">ファイルから復元<input type="file" accept=".json,application/json"></label><p role="status" id="restore"></p><a href="about.html">ゲーム紹介・地図の出典</a>');
+ body.querySelector("input").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの学習記録で、今の記録を置きかえますか？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));save();$("#restore").textContent=storageError?"読み込みました。この環境では保存できません。":"記録を復元しました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
+}
+home.querySelectorAll("button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==="learn")learnMenu();else if(m==="rank")rankings();else if(m==="settings")settings();else begin(m)});
