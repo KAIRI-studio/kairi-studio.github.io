@@ -28,8 +28,10 @@ body{isolation:isolate}
 .title-menu button{position:relative;display:flex;align-items:center;gap:clamp(6px,1.8vw,12px);min-width:0;min-height:44px;padding:4px clamp(7px,2vw,14px);font:inherit;text-align:left;color:var(--ink);background:var(--tint);border:2px solid var(--edge);border-radius:18px;box-shadow:inset 0 1px #fff9,0 3px 0 var(--edge),0 4px 8px #19384136}
 .title-menu button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 .title-menu button:focus-visible{outline:3px solid #123f51;outline-offset:2px}
-.mode-icon{width:clamp(26px,7.3vw,36px);height:clamp(26px,7.3vw,36px);flex:none;display:grid;place-items:center;border-radius:10px;background:#ffffffbb;color:var(--ink)}
-.title-menu .ui-line{width:66%;height:66%;stroke-width:2}
+.mode-icon{width:clamp(32px,9vw,44px);height:clamp(32px,9vw,44px);flex:none;background:url("menu-travel.webp") var(--mark-x,0%) var(--mark-y,0%) / 300% 200% no-repeat}
+[data-mode=ten],[data-mode=rank]{--mark-x:50%}
+[data-mode=all],[data-mode=settings]{--mark-x:100%}
+[data-mode=review],[data-mode=rank],[data-mode=settings]{--mark-y:100%}
 .ui-line{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .mode-name{font-weight:850;font-size:clamp(15px,4.1vw,20px);line-height:1.25;letter-spacing:.015em}
 .mode-name small{display:block;font-weight:500;font-size:clamp(10px,2.7vw,12px);color:var(--ink);margin-top:3px}
@@ -66,4 +68,4 @@ dialog{max-width:min(92vw,410px);border:2px solid #75b8ce;border-radius:20px;col
 #panel #back{background:var(--tint,#e9f3ef);color:var(--ink,#194e58);border-color:transparent;border-radius:14px;box-shadow:0 2px 0 #0003}
 #panel #back:active{transform:translateY(1px)}
 #panel .btn.primary{background:var(--ink,#22665f);border-color:var(--ink,#22665f);box-shadow:0 2px 0 #173646}
-@media (max-width:350px),(max-height:490px) and (orientation:landscape){.title-menu{gap:5px}.title-menu button{padding:3px 6px;border-radius:12px;gap:5px}.mode-icon{width:25px;height:25px}.mode-name small{font-size:10px;letter-spacing:0}}
+@media (max-width:350px),(max-height:490px) and (orientation:landscape){.title-menu{gap:5px}.title-menu button{padding:3px 6px;border-radius:12px;gap:5px}.mode-icon{width:30px;height:30px}.mode-name small{font-size:10px;letter-spacing:0}}
