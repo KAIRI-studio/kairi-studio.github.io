@@ -76,7 +76,7 @@ dialog{max-width:min(92vw,410px);border:2px solid #75b8ce;border-radius:20px;col
   --card:#d7edff;--mark:#357a9b;
   position:relative;isolation:isolate;overflow:hidden;min-height:79px;
   display:grid;align-content:center;justify-items:start;gap:2px;
-  padding:9px 7px 14px 10px;background:var(--card);color:#183f46;
+  padding:9px 7px 9px 10px;background:var(--card);color:#183f46;
   border:1px solid var(--mark);border-radius:15px;box-shadow:0 2px 0 var(--mark);
   text-align:left;
 }
@@ -91,8 +91,6 @@ dialog{max-width:min(92vw,410px);border:2px solid #75b8ce;border-radius:20px;col
 .region-card .prefecture{fill:var(--mark);stroke:#fff;stroke-width:1.5}
 .region-card svg{opacity:.43}
 .region-name{font-size:clamp(15px,4.25vw,19px);font-weight:850;line-height:1.2}
-.region-progress{position:absolute;bottom:7px;left:10px;right:10px;height:4px;border-radius:4px;background:#ffffffa8}
-.region-progress::after{content:"";display:block;width:var(--progress);height:100%;background:var(--mark);border-radius:inherit}
 
 /* Keep gameplay free from browser double-tap zoom and iOS long-press callouts. */
 html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -108,3 +106,6 @@ button img,#home img{-webkit-user-drag:none}
  #app{height:100svh}
  #home{height:100svh}
 }
+
+.region-size{font-size:12px;font-weight:750}
+.map svg,.map svg *{-webkit-tap-highlight-color:transparent}

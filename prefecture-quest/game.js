@@ -86,8 +86,8 @@ function learnMenu(){
  const grid=document.createElement("div");grid.className="region-grid";body.append(grid);
  regions.forEach((name,r)=>{
   const group=members(r);
-  const seen=group.filter(id=>records.seen.includes(id)).length;
-  const card=button('<span class="region-name">'+name+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
+  const unit=["道","県","都県","県","府県","県","県","県"][r];
+  const card=button('<span class="region-name">'+name+'</span> <span class="region-size">'+group.length+unit+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
   card.dataset.region=r;
   const svg=$("#atlas").content.firstElementChild.cloneNode(true);
   svg.setAttribute("aria-hidden","true");
@@ -108,7 +108,6 @@ function learnMenu(){
   }
   const bounds=outline.getBBox();
   svg.setAttribute("viewBox",[bounds.x-14,bounds.y-14,bounds.width+28,bounds.height+28].join(" "));
-  const bar=document.createElement("span");bar.className="region-progress";bar.setAttribute("role","progressbar");bar.setAttribute("aria-label",name+"の学習進捗");bar.setAttribute("aria-valuenow",seen);bar.setAttribute("aria-valuemax",group.length);bar.style.setProperty("--progress",seen/group.length*100+"%");card.append(bar);
  });
 }
 function learn(id){
