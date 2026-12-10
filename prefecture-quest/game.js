@@ -84,8 +84,13 @@ function map(target,onPick,highlight,wrong=0,lockedRegion=null){
  const zoom=button("",()=>{enlarged=!enlarged;fit();update()},tools);function update(){label.innerHTML=enlarged?reading(regions[region(target)],regionReadings[region(target)])+"の地図":"全国の地図";zoom.textContent=enlarged?"全国を見る":"地方を大きく見る"}update();
  return svg;
 }
+function companions(pose){
+ return '<span aria-hidden="true" class="companions companions-'+pose+'"></span>';
+}
 function learnMenu(){
  screen("learn","どの地方を おぼえる？");
+ body.firstElementChild.classList.add("with-companions");
+ body.firstElementChild.insertAdjacentHTML("beforeend",companions("guide"));
  const grid=document.createElement("div");grid.className="region-grid";body.append(grid);
  regions.forEach((name,r)=>{
   const group=members(r);
@@ -115,6 +120,8 @@ function learnMenu(){
 }
 function learn(id){
  add(records.seen,id);save();screen("learn",ruby(id),regions[region(id)]);
+ body.firstElementChild.classList.add("with-companions");
+ body.firstElementChild.insertAdjacentHTML("beforeend",companions("map"));
  map(id,learn,id,0,region(id));const row=document.createElement("div");row.className="compact";body.append(row);
  const group=members(region(id)),i=group.indexOf(id);
  button("地方をえらぶ",learnMenu,row);button(i===group.length-1?"地方をえらぶ":"次の県へ",()=>i===group.length-1?learnMenu():learn(group[i+1]),row,"btn primary");
@@ -128,6 +135,8 @@ function begin(mode){
 function question(){
  const r=round,id=r.order[r.index],tap=(r.index%2===0)===r.tapFirst;r.answered=false;
  screen(r.mode,tap?ruby(id)+"は どこ？":"色がついたのは どこ？",(r.index+1)+" / "+r.order.length);
+ body.firstElementChild.classList.add("with-companions");
+ body.firstElementChild.insertAdjacentHTML("beforeend",companions("guide"));
  const svg=map(id,tap?answer:null,tap?0:id);
  const choices=document.createElement("div");choices.className="buttons";body.append(choices);
  if(!tap){
@@ -139,6 +148,7 @@ function question(){
  if(ok){r.correct++;if(r.mode==="review")records.missed=records.missed.filter(x=>x!==id)}else add(records.missed,id);
  save();svg.querySelector('[data-code="'+id+'"]')?.classList.add("target");if(!ok)svg.querySelector('[data-code="'+n+'"]')?.classList.add("wrong");
  const finishedAt=performance.now();if(r.index===r.order.length-1){clearInterval(timer);r.ms=Math.round(finishedAt-r.started);$("#count").textContent=clock(r.ms)}
+ body.firstElementChild.querySelector('.companions').className='companions companions-'+(ok?'cheer':'map');
  choices.innerHTML='<div role="status" class="feedback '+(ok?"good":"bad")+'"><b>'+(ok?"せいかい！":"おしい！")+'</b>　正解は '+ruby(id)+(ok?"":"<br><small>えらんだ答え　"+ruby(n)+"</small>")+'</div>';
  const next=button(r.index+1===r.order.length?"結果を見る":"次の問題へ",()=>{if(++r.index===r.order.length)finish(r);else question()},choices,"btn primary");next.focus({preventScroll:true});next.scrollIntoView({block:"nearest"});
  }
@@ -146,7 +156,9 @@ function question(){
 function finish(r){
  clearInterval(timer);round=null;let best=false;
  if(r.mode!=="review"){const line={correct:r.correct,ms:r.ms},history=records.scores[r.mode];best=!history.length||compare(line,history[0])<0;history.push(line);history.sort(compare);history.splice(50);save()}
- screen(r.mode,best?"今までで いちばんいい記録！":"ゴール！");
+ screen(r.mode,r.mode==="all"?"日本一周！":best?"今までで いちばんいい記録！":"ゴール！");
+ body.firstElementChild.classList.add("with-companions","companions-finish");
+ body.firstElementChild.insertAdjacentHTML("beforeend",companions(r.mode==="all"?"finish":"cheer"));
  body.insertAdjacentHTML("beforeend",'<p class="stat">'+r.correct+' / '+r.order.length+'</p><p>せいかいした数　・　タイム '+clock(r.ms)+'</p>');
  if(storageError)body.insertAdjacentHTML("beforeend",'<p class="warn">このブラウザには きろくを残せません。せっていで、ファイルに残せます。</p>');
  if(r.mode!=="review")window.offerRanking(r);

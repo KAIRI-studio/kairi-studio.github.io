@@ -111,3 +111,10 @@ button img,#home img{-webkit-user-drag:none}
 .map svg,.map svg *{-webkit-tap-highlight-color:transparent}
 
 .mode-name rt,#mode rt,.region-name rt,.map-tools rt{font-size:.55em;font-weight:650;letter-spacing:0}
+
+.with-companions{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;margin-bottom:7px}
+.companions{flex:0 0 auto;display:block;width:56px;height:56px;background:url("quest-companions.webp") 0 0 / 200% 200% no-repeat;pointer-events:none}
+.companions-cheer{background-position:100% 0}
+.companions-map{background-position:0 100%}
+.companions-finish .companions{width:100px;height:100px}
+.companions.companions-finish{background-position:100% 100%}
