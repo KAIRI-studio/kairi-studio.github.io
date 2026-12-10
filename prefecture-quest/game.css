@@ -24,3 +24,26 @@ body{isolation:isolate}
 @media(prefers-reduced-motion:reduce){.title-petals{display:none}}
 #panel{margin:auto;background:linear-gradient(165deg,rgba(251,254,255,.88),rgba(239,249,255,.80));border:3px solid white;box-shadow:0 10px 40px #154d6466;border-radius:24px;overflow:hidden;max-height:100dvh;overflow-y:auto}header{display:flex;align-items:center;gap:10px;background:#115176;color:white;padding:10px 16px;position:sticky;top:0;z-index:2}header button{background:#ffffff24;border:1px solid #a5d7e6;color:white;border-radius:50%;width:42px;height:42px;font-size:28px}header span{margin-left:auto;font-weight:bold;font-variant-numeric:tabular-nums}#body{padding:clamp(10px,3vw,20px)}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(21px,5vw,29px)}h2{font-size:19px}ruby rt{font-size:.53em}p{line-height:1.6}.map{position:relative;background:radial-gradient(at 30% 20%,#f0feff,#b9e7f8);border:2px solid #82b9c8;border-radius:16px;overflow:hidden;margin:10px 0}.map svg{display:block;width:100%;height:min(43dvh,385px)}.prefecture{fill:#d1e9ad;stroke:#365e58;cursor:pointer}.prefecture polygon,.prefecture path{vector-effect:non-scaling-stroke;stroke-width:1px}.prefecture.target{fill:#ffb32d}.prefecture.wrong{fill:#e98b92}.prefecture:focus-visible{outline:none;fill:#98a6ff}.boundary-line{pointer-events:none}.buttons{display:grid;gap:8px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.btn,select,.file{width:100%;min-height:44px;padding:8px;border:2px solid #9ac4d5;border-radius:12px;background:white;color:#184365;font-weight:750;box-shadow:0 3px #c7dde6}.primary{background:linear-gradient(#238ac4,#126391);color:white;border-color:#105777}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.6}.answer{font-size:19px}.good,.bad{padding:12px;background:#ddf8dd;border-radius:12px}.bad{background:#ffead8}.good{animation:pop .27s ease-out}@keyframes pop{50%{transform:scale(1.025)}}@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}.tag{font-size:13px;color:#446779;font-weight:bold}.stat{font-size:40px;font-weight:900;color:#146598}.compact{display:flex;gap:8px;margin:8px 0}.compact>*{flex:1}.map-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}.map-tools button{width:auto;padding:6px 12px}.feedback{margin:8px 0}.list{padding-left:30px}.list li{padding:6px}.file{display:block;text-align:center;cursor:pointer}.file input{width:100%}a{color:#105e8b}.warn{color:#9a301d}#body button:hover{filter:brightness(.97)}
 dialog{max-width:min(92vw,410px);border:2px solid #75b8ce;border-radius:20px;color:#163553;padding:20px}dialog::backdrop{background:#163553aa}dialog output{display:block;font:bold 17px monospace;overflow-wrap:anywhere;margin:12px 0;user-select:all}dialog input,#body input[type=text]{width:100%;padding:10px;border:1px solid #8caebb;border-radius:8px;user-select:text}dialog button{padding:10px 16px;margin:6px;border-radius:10px;border:1px solid #97b8cc;background:#e9f7ff}#body>.btn{margin:4px 0}#body>.buttons{margin-top:10px}
+
+/* Hand-painted adventure controls, arranged in two rows of four icons. */
+.mode-icon,#back::before,#mode::before,.btn.nav-next::after,.btn.nav-home::before{
+  display:inline-block;background-image:url("ui-adventure.webp");background-size:400% 200%;background-position:var(--icon-x,0%) var(--icon-y,0%);background-repeat:no-repeat;
+}
+.title-menu .mode-icon{width:clamp(31px,5.7dvh,48px);height:clamp(31px,5.7dvh,48px);left:6%}
+[data-mode=ten],#panel[data-screen=ten]{--icon-x:33.3333%}
+[data-mode=all],#panel[data-screen=all]{--icon-x:66.6667%}
+[data-mode=review],#panel[data-screen=review]{--icon-x:100%}
+[data-mode=rank],#panel[data-screen=rank]{--icon-y:100%}
+[data-mode=settings],#panel[data-screen=settings]{--icon-x:33.3333%;--icon-y:100%}
+#panel header{background:linear-gradient(135deg,#143c65,#195681 72%,#106a86);border-bottom:3px solid #dfbb72;padding:6px 12px;gap:8px}
+#back{position:relative;flex:none;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;background:transparent}
+#back::before{content:"";width:46px;height:46px;--icon-x:66.6667%;--icon-y:100%;filter:drop-shadow(0 2px 1px #082840)}
+#back:active::before{transform:translateY(2px)}
+#mode{display:flex;align-items:center;gap:5px;line-height:1.2}
+#mode::before{content:"";width:28px;height:28px;flex:none}
+#count{font-size:clamp(11px,3vw,15px)}
+.btn.nav-next,.btn.nav-home{display:flex;align-items:center;justify-content:center;gap:7px}
+.btn.nav-next::after,.btn.nav-home::before{content:"";width:24px;height:24px;--icon-y:100%;flex:none}
+.btn.nav-next::after{--icon-x:100%}.btn.nav-home::before{--icon-x:66.6667%}
+#body .btn.primary{background:linear-gradient(#337fae,#165e8e);border-color:#9bbec8;box-shadow:inset 0 1px #ffffff55,0 3px #1a4969}
+@media (max-width:350px){#mode::before{width:22px;height:22px}#panel header{gap:4px;padding-inline:6px}}

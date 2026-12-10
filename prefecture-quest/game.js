@@ -23,12 +23,12 @@ const ruby=id=>'<ruby>'+names[id-1]+'<rt>'+readings[id-1]+'</rt></ruby>';
 const clock=ms=>(ms/1000).toFixed(1)+"秒";
 const compare=(a,b)=>b.correct-a.correct||a.ms-b.ms;
 let round=null, active="", audio, timer, enlarged=true;
-function button(text,fn,parent=body,kind="btn"){const b=document.createElement("button");b.type="button";b.className=kind;b.innerHTML=text;b.onclick=fn;parent.append(b);return b}
+function button(text,fn,parent=body,kind="btn"){const b=document.createElement("button");b.type="button";b.className=kind;if(["次の問題へ","次の県へ","結果を見る"].includes(text))b.classList.add("nav-next");if(text==="タイトルへ")b.classList.add("nav-home");b.innerHTML=text;b.onclick=fn;parent.append(b);return b}
 function menu(){
  clearInterval(timer);round=null;active="";panel.hidden=true;home.hidden=false;home.querySelector("button").focus({preventScroll:true});
 }
 function screen(mode,title,count=""){
- active=mode;home.hidden=true;panel.hidden=false;$("#mode").textContent=modes[mode];$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
+ active=mode;panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;$("#mode").textContent=modes[mode];$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
 }
 $("#back").onclick=()=>{if(!round||confirm("途中でタイトルにもどる？"))menu()};
 function chime(ok){
@@ -88,7 +88,7 @@ function learn(id){
  add(records.seen,id);save();screen("learn",ruby(id),regions[region(id)]);
  map(id,learn,id);const row=document.createElement("div");row.className="compact";body.append(row);
  const group=members(region(id)),i=group.indexOf(id);
- button("地方をえらぶ",learnMenu,row);button(i===group.length-1?"地方一覧へ":"次の県へ →",()=>i===group.length-1?learnMenu():learn(group[i+1]),row,"btn primary");
+ button("地方をえらぶ",learnMenu,row);button(i===group.length-1?"地方一覧へ":"次の県へ",()=>i===group.length-1?learnMenu():learn(group[i+1]),row,"btn primary");
 }
 function begin(mode){
  const order=shuffle(mode==="review"?records.missed:ids).slice(0,mode==="ten"?10:47);
@@ -111,7 +111,7 @@ function question(){
  save();svg.querySelector('[data-code="'+id+'"]')?.classList.add("target");if(!ok)svg.querySelector('[data-code="'+n+'"]')?.classList.add("wrong");
  const finishedAt=performance.now();if(r.index===r.order.length-1){clearInterval(timer);r.ms=Math.round(finishedAt-r.started);$("#count").textContent=clock(r.ms)}
  choices.innerHTML='<div role="status" class="feedback '+(ok?"good":"bad")+'"><b>'+(ok?"せいかい！":"おしい！")+'</b>　正解は '+ruby(id)+(ok?"":"<br><small>えらんだ答え　"+ruby(n)+"</small>")+'</div>';
- const next=button(r.index+1===r.order.length?"結果を見る":"次の問題へ →",()=>{if(++r.index===r.order.length)finish(r);else question()},choices,"btn primary");next.focus({preventScroll:true});next.scrollIntoView({block:"nearest"});
+ const next=button(r.index+1===r.order.length?"結果を見る":"次の問題へ",()=>{if(++r.index===r.order.length)finish(r);else question()},choices,"btn primary");next.focus({preventScroll:true});next.scrollIntoView({block:"nearest"});
  }
 }
 function finish(r){
