@@ -82,12 +82,12 @@ function map(target,onPick,highlight,wrong=0,lockedRegion=null){
  return svg;
 }
 function learnMenu(){
- screen("learn","どの地方を おぼえる？",records.seen.length+" / 47");
+ screen("learn","どの地方を おぼえる？");
  const grid=document.createElement("div");grid.className="region-grid";body.append(grid);
  regions.forEach((name,r)=>{
   const group=members(r);
   const seen=group.filter(id=>records.seen.includes(id)).length;
-  const card=button('<span class="region-name">'+name+'</span><span class="region-count">'+seen+' / '+group.length+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
+  const card=button('<span class="region-name">'+name+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
   card.dataset.region=r;
   const svg=$("#atlas").content.firstElementChild.cloneNode(true);
   svg.setAttribute("aria-hidden","true");
@@ -108,7 +108,7 @@ function learnMenu(){
   }
   const bounds=outline.getBBox();
   svg.setAttribute("viewBox",[bounds.x-14,bounds.y-14,bounds.width+28,bounds.height+28].join(" "));
-  const bar=document.createElement("span");bar.className="region-progress";bar.setAttribute("aria-hidden","true");bar.style.setProperty("--progress",seen/group.length*100+"%");card.append(bar);
+  const bar=document.createElement("span");bar.className="region-progress";bar.setAttribute("role","progressbar");bar.setAttribute("aria-label",name+"の学習進捗");bar.setAttribute("aria-valuenow",seen);bar.setAttribute("aria-valuemax",group.length);bar.style.setProperty("--progress",seen/group.length*100+"%");card.append(bar);
  });
 }
 function learn(id){
@@ -166,3 +166,16 @@ function settings(){
  body.querySelector("input").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの学習記録で、今の記録を置きかえますか？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));save();$("#restore").textContent=storageError?"読み込みました。この環境では保存できません。":"記録を復元しました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
 }
 home.querySelectorAll("button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==="learn")learnMenu();else if(m==="rank")rankings();else if(m==="settings")settings();else begin(m)});
+
+function fitGamePanel(){
+ const app=document.getElementById("app");
+ const available=app.clientHeight;
+ const mobile=window.matchMedia("(max-width:600px)").matches;
+ const scale=Math.min(1,available/(mobile?650:740));
+ if(!scale)return;
+ app.style.setProperty("--panel-scale",scale);
+ app.style.setProperty("--panel-width",app.clientWidth/scale+"px");
+ app.style.setProperty("--panel-height",available/scale+"px");
+}
+fitGamePanel();
+window.addEventListener("resize",fitGamePanel);
