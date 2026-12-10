@@ -95,6 +95,17 @@ function learnMenu(){
   for(const pref of svg.querySelectorAll(".prefecture"))if(group.includes(Number(pref.dataset.code)))outline.append(pref);
   svg.replaceChildren(outline);
   card.prepend(svg);
+  for(const pref of outline.children){
+   const paths=[...pref.querySelectorAll("path")];
+   const size=path=>{const box=path.getBBox();return box.width*box.height};
+   const largest=paths.reduce((a,b)=>size(a)>=size(b)?a:b);
+   pref.replaceChildren(largest);
+  }
+  const okinawa=outline.querySelector('[data-code="47"]');
+  if(okinawa){
+   const box=okinawa.getBBox();
+   okinawa.setAttribute("transform",`translate(${52-box.x} ${943-box.y})`);
+  }
   const bounds=outline.getBBox();
   svg.setAttribute("viewBox",[bounds.x-14,bounds.y-14,bounds.width+28,bounds.height+28].join(" "));
   const bar=document.createElement("span");bar.className="region-progress";bar.setAttribute("aria-hidden","true");bar.style.setProperty("--progress",seen/group.length*100+"%");card.append(bar);
