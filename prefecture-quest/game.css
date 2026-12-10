@@ -109,3 +109,5 @@ button img,#home img{-webkit-user-drag:none}
 
 .region-size{font-size:12px;font-weight:750}
 .map svg,.map svg *{-webkit-tap-highlight-color:transparent}
+
+.mode-name rt,#mode rt,.region-name rt,.map-tools rt{font-size:.55em;font-weight:650;letter-spacing:0}

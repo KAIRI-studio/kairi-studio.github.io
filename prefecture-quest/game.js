@@ -6,6 +6,8 @@ const ends = [1,7,14,23,30,35,39,47];
 const ids = names.map((_,i)=>i+1);
 const region = id=>ends.findIndex(end=>id<=end);
 const members = r=>ids.filter(id=>region(id)===r);
+const regionReadings=["ほっかいどう","とうほく","かんとう","ちゅうぶ","きんき","ちゅうごく","しこく","きゅうしゅう・おきなわ"];
+const modeReadings={all:"ぜんこくせいは",review:"ふくしゅう",settings:"せってい"};
 const modes={learn:"おぼえる",ten:"チャレンジ",all:"全国制覇",review:"復習",rank:"ランキング",settings:"設定"};
 const keys={store:"kairi.prefectureQuest.v1"};
 const fresh=()=>({version:1,seen:[],missed:[],scores:{ten:[],all:[]},sound:true});
@@ -19,6 +21,7 @@ function save(){try{localStorage.setItem(keys.store,JSON.stringify(records));doc
 function add(list,id){if(!list.includes(id))list.push(id)}
 function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const $=s=>document.querySelector(s), body=$("#body"), home=$("#home"),panel=$("#panel");
+const reading=(word,kana)=>kana?'<ruby>'+word+'<rt>'+kana+'</rt></ruby>':word;
 const ruby=id=>'<ruby>'+names[id-1]+'<rt>'+readings[id-1]+'</rt></ruby>';
 const clock=ms=>(ms/1000).toFixed(1)+"秒";
 const compare=(a,b)=>b.correct-a.correct||a.ms-b.ms;
@@ -28,7 +31,7 @@ function menu(){
  clearInterval(timer);round=null;active="";panel.hidden=true;home.hidden=false;home.querySelector("button").focus({preventScroll:true});
 }
 function screen(mode,title,count=""){
- active=mode;panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;$("#mode").textContent=modes[mode];$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
+ active=mode;panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;$("#mode").innerHTML=reading(modes[mode],modeReadings[mode]);$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
 }
 $("#back").onclick=()=>{if(!round||confirm("途中でタイトルにもどる？"))menu()};
 function chime(ok){
@@ -78,7 +81,7 @@ function map(target,onPick,highlight,wrong=0,lockedRegion=null){
  }
  fit();
  const tools=document.createElement("div");tools.className="map-tools";body.append(tools);const label=document.createElement("strong");label.className="tag";tools.append(label);
- const zoom=button("",()=>{enlarged=!enlarged;fit();update()},tools);function update(){label.textContent=enlarged?regions[region(target)]+"地方の地図":"全国の地図";zoom.textContent=enlarged?"全国を見る":"地方を拡大"}update();
+ const zoom=button("",()=>{enlarged=!enlarged;fit();update()},tools);function update(){label.innerHTML=enlarged?reading(regions[region(target)],regionReadings[region(target)])+"の地図":"全国の地図";zoom.textContent=enlarged?"全国を見る":"地方を大きく見る"}update();
  return svg;
 }
 function learnMenu(){
@@ -87,7 +90,7 @@ function learnMenu(){
  regions.forEach((name,r)=>{
   const group=members(r);
   const unit=["道","県","都県","県","府県","県","県","県"][r];
-  const card=button('<span class="region-name">'+name+'</span> <span class="region-size">'+group.length+unit+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
+  const card=button('<span class="region-name">'+reading(name,regionReadings[r])+'</span> <span class="region-size">'+group.length+unit+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
   card.dataset.region=r;
   const svg=$("#atlas").content.firstElementChild.cloneNode(true);
   svg.setAttribute("aria-hidden","true");
@@ -114,17 +117,17 @@ function learn(id){
  add(records.seen,id);save();screen("learn",ruby(id),regions[region(id)]);
  map(id,learn,id,0,region(id));const row=document.createElement("div");row.className="compact";body.append(row);
  const group=members(region(id)),i=group.indexOf(id);
- button("地方をえらぶ",learnMenu,row);button(i===group.length-1?"地方一覧へ":"次の県へ",()=>i===group.length-1?learnMenu():learn(group[i+1]),row,"btn primary");
+ button("地方をえらぶ",learnMenu,row);button(i===group.length-1?"地方をえらぶ":"次の県へ",()=>i===group.length-1?learnMenu():learn(group[i+1]),row,"btn primary");
 }
 function begin(mode){
  const order=shuffle(mode==="review"?records.missed:ids).slice(0,mode==="ten"?10:47);
- if(!order.length){screen(mode,"復習は ばっちり！");body.insertAdjacentHTML("beforeend","<p>まちがえた都道府県が、ここに集まるよ。</p>");button("10問にチャレンジ",()=>begin("ten"));return}
+ if(!order.length){screen(mode,"おさらいは ばっちり！");body.insertAdjacentHTML("beforeend","<p>まちがえた都道府県が、ここに集まるよ。</p>");button("10問にチャレンジ",()=>begin("ten"));return}
  round={mode,order,index:0,correct:0,started:performance.now(),answered:false,tapFirst:Math.random()<.5};enlarged=true;question();
  clearInterval(timer);timer=setInterval(()=>{if(round)$("#count").textContent=(round.index+1)+" / "+round.order.length+"　"+clock(performance.now()-round.started)},200);
 }
 function question(){
  const r=round,id=r.order[r.index],tap=(r.index%2===0)===r.tapFirst;r.answered=false;
- screen(r.mode,tap?ruby(id)+"は どこ？":"色のついた都道府県は？",(r.index+1)+" / "+r.order.length);
+ screen(r.mode,tap?ruby(id)+"は どこ？":"色がついたのは どこ？",(r.index+1)+" / "+r.order.length);
  const svg=map(id,tap?answer:null,tap?0:id);
  const choices=document.createElement("div");choices.className="buttons";body.append(choices);
  if(!tap){
@@ -143,26 +146,26 @@ function question(){
 function finish(r){
  clearInterval(timer);round=null;let best=false;
  if(r.mode!=="review"){const line={correct:r.correct,ms:r.ms},history=records.scores[r.mode];best=!history.length||compare(line,history[0])<0;history.push(line);history.sort(compare);history.splice(50);save()}
- screen(r.mode,best?"自己ベスト更新！":"クエスト完了！");
- body.insertAdjacentHTML("beforeend",'<p class="stat">'+r.correct+' / '+r.order.length+'</p><p>正解数　・　タイム '+clock(r.ms)+'</p>');
- if(storageError)body.insertAdjacentHTML("beforeend",'<p class="warn">この環境では記録を保存できません。設定から記録を書き出せます。</p>');
+ screen(r.mode,best?"今までで いちばんいい記録！":"ゴール！");
+ body.insertAdjacentHTML("beforeend",'<p class="stat">'+r.correct+' / '+r.order.length+'</p><p>せいかいした数　・　タイム '+clock(r.ms)+'</p>');
+ if(storageError)body.insertAdjacentHTML("beforeend",'<p class="warn">このブラウザには きろくを残せません。せっていで、ファイルに残せます。</p>');
  if(r.mode!=="review")window.offerRanking(r);
- if(records.missed.length)button("まちがえた県を復習",()=>begin("review"));
+ if(records.missed.length)button("まちがえた県を もう一度",()=>begin("review"));
  button("もう一度あそぶ",()=>begin(r.mode));button("タイトルへ",menu);
 }
 function rankings(mode="ten"){
- screen("rank","この端末のランキング");const row=document.createElement("div");row.className="compact";body.append(row);["ten","all"].forEach(m=>button(modes[m],()=>rankings(m),row,m===mode?"btn primary":"btn"));
- button("みんなの月間ランキング",()=>window.monthlyBoard(mode));
+ screen("rank","自分のランキング");const row=document.createElement("div");row.className="compact";body.append(row);["ten","all"].forEach(m=>button(reading(modes[m],modeReadings[m]),()=>rankings(m),row,m===mode?"btn primary":"btn"));
+ button("みんなの 今月のランキング",()=>window.monthlyBoard(mode));
  const history=records.scores[mode];const list=document.createElement("ol");list.className="list";body.append(list);
- if(!history.length)body.insertAdjacentHTML("beforeend","<p>まだ記録がありません。</p>");
+ if(!history.length)body.insertAdjacentHTML("beforeend","<p>まだ きろくが ありません。</p>");
  history.forEach(e=>{const li=document.createElement("li");li.textContent=e.correct+"問正解　"+clock(e.ms);list.append(li)});
 }
 function settings(){
- screen("settings","音と 学習記録");button("セーブ・復元コード",()=>window.openCloudSave());button("効果音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});
- body.insertAdjacentHTML("beforeend","<p>このブラウザに記録を保存します。機種変更の前に、記録をファイルに保存してね。</p>");
- button("記録をファイルに保存",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kairi-prefecture-quest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
- body.insertAdjacentHTML("beforeend",'<label class="file">ファイルから復元<input type="file" accept=".json,application/json"></label><p role="status" id="restore"></p><a href="about.html">ゲーム紹介・地図の出典</a>');
- body.querySelector("input").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの学習記録で、今の記録を置きかえますか？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));save();$("#restore").textContent=storageError?"読み込みました。この環境では保存できません。":"記録を復元しました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
+ screen("settings","音と きろく");button("セーブ・復元コード",()=>window.openCloudSave());button("ゲームの音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});
+ body.insertAdjacentHTML("beforeend","<p>このブラウザに記録を保存します。機種変更の前に、きろくを ファイルに残すしてね。</p>");
+ button("きろくを ファイルに残す",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kairi-prefecture-quest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ body.insertAdjacentHTML("beforeend",'<label class="file">ファイルから きろくを もどす<input type="file" accept=".json,application/json"></label><p role="status" id="restore"></p><a href="about.html">ゲーム紹介・地図の出典</a>');
+ body.querySelector("input").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの きろくに 入れかえる？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));save();$("#restore").textContent=storageError?"読みこんだよ。このブラウザには きろくを残せません。":"きろくを もどしました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
 }
 home.querySelectorAll("button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==="learn")learnMenu();else if(m==="rank")rankings();else if(m==="settings")settings();else begin(m)});
 
