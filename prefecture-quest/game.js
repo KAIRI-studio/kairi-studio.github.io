@@ -35,7 +35,8 @@ function chime(ok){
  if(!records.sound)return;
  try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});(ok?[659,880,1047]:[349,294]).forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.075;o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.start(t);o.stop(t+.16)})}catch{}
 }
-function map(target,onPick,highlight,wrong=0){
+function map(target,onPick,highlight,wrong=0,lockedRegion=null){
+ const selectable=id=>lockedRegion===null||region(id)===lockedRegion;
  const box=document.createElement("div");box.className="map";box.append($("#atlas").content.cloneNode(true));body.append(box);
  const svg=box.firstElementChild, areas=[...svg.querySelectorAll(".prefecture")];
  // Resolve the actual touch coordinates before mobile browsers adjust small targets.
@@ -47,7 +48,7 @@ function map(target,onPick,highlight,wrong=0){
    const moved=Math.hypot(e.clientX-start[0],e.clientY-start[1]);start=null;
    if(moved>10)return;
    const area=document.elementFromPoint(e.clientX,e.clientY)?.closest(".prefecture");
-   if(area&&svg.contains(area))onPick(Number(area.dataset.code));
+   if(area&&svg.contains(area)&&selectable(Number(area.dataset.code)))onPick(Number(area.dataset.code));
   });
  }
  const base=svg.getScreenCTM().inverse();
@@ -55,7 +56,8 @@ function map(target,onPick,highlight,wrong=0){
  for(const g of areas){
   const id=Number(g.dataset.code);
   g.classList.toggle("target",id===highlight);g.classList.toggle("wrong",id===wrong);
-  if(onPick){g.setAttribute("role","button");g.setAttribute("tabindex","0");g.setAttribute("aria-label",names[id-1]);g.onclick=()=>onPick(id);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPick(id)}}}
+  g.classList.toggle("outside-region",!selectable(id));
+  if(onPick&&selectable(id)){g.setAttribute("role","button");g.setAttribute("tabindex","0");g.setAttribute("aria-label",names[id-1]);g.onclick=()=>onPick(id);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPick(id)}}}
   if(region(id)===region(target)){
    const shapes=[...g.querySelectorAll("polygon,path")];const shape=shapes.sort((a,b)=>{const x=a.getBBox(),y=b.getBBox();return y.width*y.height-x.width*x.height})[0];
    const b=shape.getBBox(),t=base.multiply(shape.getScreenCTM());points.push(new DOMPoint(b.x,b.y).matrixTransform(t),new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(t));
@@ -81,12 +83,26 @@ function map(target,onPick,highlight,wrong=0){
 }
 function learnMenu(){
  screen("learn","どの地方を おぼえる？",records.seen.length+" / 47");
- const grid=document.createElement("div");grid.className="buttons two";body.append(grid);
- regions.forEach((name,r)=>button(name+"<br><small>"+members(r).filter(id=>records.seen.includes(id)).length+" / "+members(r).length+"</small>",()=>{enlarged=true;learn(members(r)[0])},grid));
+ const grid=document.createElement("div");grid.className="region-grid";body.append(grid);
+ regions.forEach((name,r)=>{
+  const group=members(r);
+  const seen=group.filter(id=>records.seen.includes(id)).length;
+  const card=button('<span class="region-name">'+name+'</span><span class="region-count">'+seen+' / '+group.length+'</span>',()=>{enlarged=true;learn(group[0])},grid,"btn region-card");
+  card.dataset.region=r;
+  const svg=$("#atlas").content.firstElementChild.cloneNode(true);
+  svg.setAttribute("aria-hidden","true");
+  const outline=document.createElementNS(svg.namespaceURI,"g");
+  for(const pref of svg.querySelectorAll(".prefecture"))if(group.includes(Number(pref.dataset.code)))outline.append(pref);
+  svg.replaceChildren(outline);
+  card.prepend(svg);
+  const bounds=outline.getBBox();
+  svg.setAttribute("viewBox",[bounds.x-14,bounds.y-14,bounds.width+28,bounds.height+28].join(" "));
+  const bar=document.createElement("span");bar.className="region-progress";bar.setAttribute("aria-hidden","true");bar.style.setProperty("--progress",seen/group.length*100+"%");card.append(bar);
+ });
 }
 function learn(id){
  add(records.seen,id);save();screen("learn",ruby(id),regions[region(id)]);
- map(id,learn,id);const row=document.createElement("div");row.className="compact";body.append(row);
+ map(id,learn,id,0,region(id));const row=document.createElement("div");row.className="compact";body.append(row);
  const group=members(region(id)),i=group.indexOf(id);
  button("地方をえらぶ",learnMenu,row);button(i===group.length-1?"地方一覧へ":"次の県へ",()=>i===group.length-1?learnMenu():learn(group[i+1]),row,"btn primary");
 }

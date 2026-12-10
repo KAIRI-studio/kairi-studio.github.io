@@ -69,3 +69,28 @@ dialog{max-width:min(92vw,410px);border:2px solid #75b8ce;border-radius:20px;col
 #panel #back:active{transform:translateY(1px)}
 #panel .btn.primary{background:var(--ink,#22665f);border-color:var(--ink,#22665f);box-shadow:0 2px 0 #173646}
 @media (max-width:350px),(max-height:490px) and (orientation:landscape){.title-menu{gap:5px}.title-menu button{padding:3px 6px;border-radius:12px;gap:5px}.mode-icon{width:30px;height:30px}.mode-name small{font-size:10px;letter-spacing:0}}
+
+.map .prefecture.outside-region{fill:#e6ebdf;stroke:#718c80;cursor:default;pointer-events:none}
+.region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#panel .region-card{
+  --card:#d7edff;--mark:#357a9b;
+  position:relative;isolation:isolate;overflow:hidden;min-height:79px;
+  display:grid;align-content:center;justify-items:start;gap:2px;
+  padding:9px 7px 14px 10px;background:var(--card);color:#183f46;
+  border:1px solid var(--mark);border-radius:15px;box-shadow:0 2px 0 var(--mark);
+  text-align:left;
+}
+#panel .region-card[data-region="1"]{--card:#e7e5fb;--mark:#6b64a0}
+#panel .region-card[data-region="2"]{--card:#ffedcb;--mark:#98672c}
+#panel .region-card[data-region="3"]{--card:#d8f1d5;--mark:#437959}
+#panel .region-card[data-region="4"]{--card:#ffd9cf;--mark:#9b5b51}
+#panel .region-card[data-region="5"]{--card:#fff1b9;--mark:#8b762d}
+#panel .region-card[data-region="6"]{--card:#d6f1ec;--mark:#417a70}
+#panel .region-card[data-region="7"]{--card:#ffe1ec;--mark:#965572}
+.region-card svg{position:absolute;z-index:-1;right:5px;top:4px;width:48%;height:67px;pointer-events:none}
+.region-card .prefecture{fill:var(--mark);stroke:#fff;stroke-width:1.5}
+.region-card svg{opacity:.43}
+.region-name{font-size:clamp(15px,4.25vw,19px);font-weight:850;line-height:1.2}
+.region-count{font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.region-progress{position:absolute;bottom:7px;left:10px;right:10px;height:4px;border-radius:4px;background:#ffffffa8}
+.region-progress::after{content:"";display:block;width:var(--progress);height:100%;background:var(--mark);border-radius:inherit}
