@@ -31,7 +31,7 @@ function menu(){
  clearInterval(timer);round=null;active="";panel.hidden=true;home.hidden=false;home.querySelector("button").focus({preventScroll:true});
 }
 function screen(mode,title,count=""){
- active=mode;panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;$("#mode").innerHTML=reading(modes[mode],modeReadings[mode]);$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
+ active=mode;panel.classList.remove("quiz-panel");panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;$("#mode").innerHTML=reading(modes[mode],modeReadings[mode]);$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
 }
 $("#back").onclick=()=>{if(!round||confirm("途中でタイトルにもどる？"))menu()};
 function chime(ok){
@@ -137,6 +137,7 @@ function question(){
  screen(r.mode,tap?ruby(id)+"は どこ？":"色がついたのは どこ？",(r.index+1)+" / "+r.order.length);
  body.firstElementChild.classList.add("with-companions");
  body.firstElementChild.insertAdjacentHTML("beforeend",companions("guide"));
+ panel.classList.add("quiz-panel");
  const svg=map(id,tap?answer:null,tap?0:id);
  const choices=document.createElement("div");choices.className="buttons";body.append(choices);
  if(!tap){
@@ -183,7 +184,8 @@ home.querySelectorAll("button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode
 
 function fitGamePanel(){
  const app=document.getElementById("app");
- const available=app.clientHeight;
+ const viewport=window.visualViewport;
+ const available=viewport?.scale===1?Math.min(app.clientHeight,viewport.height):app.clientHeight;
  const mobile=window.matchMedia("(max-width:600px)").matches;
  const scale=Math.min(1,available/(mobile?650:740));
  if(!scale)return;
@@ -193,3 +195,4 @@ function fitGamePanel(){
 }
 fitGamePanel();
 window.addEventListener("resize",fitGamePanel);
+window.visualViewport?.addEventListener("resize",fitGamePanel);
