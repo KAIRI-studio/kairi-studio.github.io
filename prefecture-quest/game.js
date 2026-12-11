@@ -28,11 +28,9 @@ const compare=(a,b)=>b.correct-a.correct||a.ms-b.ms;
 let round=null, active="", audio, timer, enlarged=true;
 function button(text,fn,parent=body,kind="btn"){const b=document.createElement("button");b.type="button";b.className=kind;if(["次の問題へ","次の県へ","結果を見る"].includes(text))b.classList.add("nav-next");if(text==="タイトルへ")b.classList.add("nav-home");b.innerHTML=text;b.onclick=fn;parent.append(b);return b}
 function menu(){
- document.querySelector(".answer-burst")?.remove();
  clearInterval(timer);round=null;active="";panel.hidden=true;home.hidden=false;home.querySelector("button").focus({preventScroll:true});
 }
 function screen(mode,title,count=""){
- document.querySelector(".answer-burst")?.remove();
  active=mode;panel.classList.remove("quiz-panel");panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;$("#mode").innerHTML=reading(modes[mode],modeReadings[mode]);$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
 }
 const leaveDialog=document.createElement("dialog");
@@ -113,13 +111,13 @@ function map(target,onPick,highlight,wrong=0,lockedRegion=null){
 function companions(pose){
  return '<span aria-hidden="true" class="companions companions-'+pose+'"></span>';
 }
-function showAnswerBurst(correct){
+function showAnswerBurst(mapBox,correct){
  const burst=document.createElement("div");
  burst.className="answer-burst "+(correct?"answer-burst-correct":"answer-burst-wrong");
  burst.setAttribute("aria-hidden","true");
- burst.innerHTML='<span class="burst-mark"></span><span class="burst-characters"></span>';
- document.body.append(burst);
- window.setTimeout(()=>burst.remove(),980);
+ burst.innerHTML='<div class="burst-art"><span class="burst-mark"></span><span class="burst-characters"></span></div>';
+ mapBox.append(burst);
+ window.setTimeout(()=>burst.remove(),900);
 }
 function learnMenu(){
  screen("learn","どの地方を おぼえる？");
@@ -184,7 +182,8 @@ function question(){
  save();svg.querySelector('[data-code="'+id+'"]')?.classList.add("target");if(!ok)svg.querySelector('[data-code="'+n+'"]')?.classList.add("wrong");
  const finishedAt=performance.now();if(r.index===r.order.length-1){clearInterval(timer);r.ms=Math.round(finishedAt-r.started);$("#count").textContent=clock(r.ms)}
  body.firstElementChild.querySelector('.companions').className='companions companions-'+(ok?'cheer':'map');
- showAnswerBurst(ok);
+ svg.parentElement.classList.add("has-answer");
+ showAnswerBurst(svg.parentElement,ok);
  choices.innerHTML='<div role="status" class="feedback '+(ok?"good":"bad")+'"><b>'+(ok?"せいかい！":"おしい！")+'</b>　正解は '+ruby(id)+(ok?"":"<br><small>えらんだ答え　"+ruby(n)+"</small>")+'</div>';
  const next=button(r.index+1===r.order.length?"結果を見る":"次の問題へ",()=>{if(++r.index===r.order.length)finish(r);else question()},choices,"btn primary");next.focus({preventScroll:true});next.scrollIntoView({block:"nearest"});
  }

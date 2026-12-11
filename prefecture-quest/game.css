@@ -129,6 +129,10 @@ button img,#home img{-webkit-user-drag:none}
 .quiz-panel .with-companions{margin-bottom:5px;min-height:44px}
 .quiz-panel .companions{width:48px;height:48px}
 .quiz-panel .feedback{margin:0}
+.quiz-panel .map.has-answer .prefecture.target{
+ stroke:#91410c;stroke-width:1.6px;
+}
+.quiz-panel .map.has-answer .prefecture.target path{vector-effect:non-scaling-stroke}
 .quiz-panel .map-tools .btn{min-height:44px}
 
 /* Keep the quit confirmation part of the game, with the safer action in focus. */
@@ -155,18 +159,22 @@ button img,#home img{-webkit-user-drag:none}
 }
 .leave-dialog .leave-actions button:focus-visible{outline:2px solid var(--ink,#155f49);outline-offset:2px}
 
-/* A brief foreground reaction, with no panel or input capture. */
+/* Keep the foreground reaction inside the map, above the answer and controls. */
 .answer-burst{
- position:fixed;inset:0;z-index:20;display:grid;place-content:center;
- pointer-events:none;overflow:hidden;color:#df354b;
- animation:answer-burst-in .98s both;
+ position:absolute;inset:0;z-index:1;display:grid;place-items:center;
+ container-type:size;pointer-events:none;color:#df354b;
+ animation:answer-burst-in .9s both;
+}
+.burst-art{
+ --size:min(39cqw,75cqh,180px);
+ display:flex;align-items:center;gap:3cqw;
 }
 .answer-burst-wrong{color:#2472bc}
 .answer-burst .burst-mark{
- position:relative;width:min(46vw,32dvh,216px);aspect-ratio:1;margin:auto;
+ position:relative;width:var(--size);aspect-ratio:1;
  filter:drop-shadow(0 0 2px white) drop-shadow(0 3px 5px #162a4f45);
 }
-.answer-burst-correct .burst-mark{border:clamp(13px,4vw,25px) solid currentColor;border-radius:50%;box-sizing:border-box}
+.answer-burst-correct .burst-mark{border:clamp(6px,3.2cqw,22px) solid currentColor;border-radius:50%;box-sizing:border-box}
 .answer-burst-wrong .burst-mark::before,.answer-burst-wrong .burst-mark::after{
  content:"";position:absolute;left:50%;top:50%;width:96%;height:15%;border-radius:999px;
  background:currentColor;transform:translate(-50%,-50%) rotate(45deg)
@@ -174,8 +182,8 @@ button img,#home img{-webkit-user-drag:none}
 .answer-burst-wrong .burst-mark::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .answer-burst .burst-characters{
  background:url("answer-reactions.webp") 0 0 / 200% 100% no-repeat;
- position:relative;width:min(49vw,30dvh,200px);height:min(49vw,30dvh,200px);
- margin:-6% auto 0;filter:drop-shadow(0 3px 4px #172c4459)
+ width:var(--size);aspect-ratio:1;
+ filter:drop-shadow(0 3px 4px #172c4459)
 }
 .answer-burst-wrong .burst-characters{background-position:100% 0}
 @keyframes answer-burst-in{
