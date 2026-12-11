@@ -130,3 +130,27 @@ button img,#home img{-webkit-user-drag:none}
 .quiz-panel .companions{width:48px;height:48px}
 .quiz-panel .feedback{margin:0}
 .quiz-panel .map-tools .btn{min-height:44px}
+
+/* Keep the quit confirmation part of the game, with the safer action in focus. */
+.leave-dialog{
+ width:min(90vw,360px);max-height:calc(100dvh - 28px);margin:auto;
+ padding:19px 20px 20px;overflow:auto;text-align:center;color:#193e45;
+ background:#fffdf5;border:2px solid var(--edge,#70a38b);border-radius:23px;
+ box-shadow:0 5px 0 var(--tint,#b9ecd0),0 18px 56px #162a3f55;
+}
+.leave-dialog::backdrop{background:#142a38a6}
+.leave-dialog .companions{
+ width:86px;height:86px;margin:0 auto 5px;
+}
+.leave-dialog h2{font-size:clamp(20px,5.4vw,25px);margin:0 0 7px;line-height:1.3}
+.leave-dialog p{font-size:14px;line-height:1.5;margin:0 0 17px}
+.leave-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.leave-dialog .leave-actions button{
+ width:100%;min-height:46px;margin:0;padding:5px 4px;
+ font-weight:800;border-radius:12px;border:1px solid var(--edge,#70a38b);
+ background:#fffdf5;color:var(--ink,#155f49);
+}
+.leave-dialog .leave-actions [value="stay"]{
+ background:var(--tint,#b9ecd0);box-shadow:0 2px 0 var(--edge,#70a38b);
+}
+.leave-dialog .leave-actions button:focus-visible{outline:2px solid var(--ink,#155f49);outline-offset:2px}

@@ -33,7 +33,31 @@ function menu(){
 function screen(mode,title,count=""){
  active=mode;panel.classList.remove("quiz-panel");panel.dataset.screen=mode;home.hidden=true;panel.hidden=false;$("#mode").innerHTML=reading(modes[mode],modeReadings[mode]);$("#count").textContent=count;body.innerHTML='<h1 tabindex="-1">'+title+'</h1>';panel.scrollTop=0;body.firstChild.focus({preventScroll:true});
 }
-$("#back").onclick=()=>{if(!round||confirm("途中でタイトルにもどる？"))menu()};
+const leaveDialog=document.createElement("dialog");
+leaveDialog.className="leave-dialog";
+leaveDialog.setAttribute("aria-labelledby","leave-title");
+leaveDialog.setAttribute("aria-describedby","leave-description");
+leaveDialog.innerHTML=companions("map")+
+ '<h2 id="leave-title">タイトルにもどる？</h2>'+
+ '<p id="leave-description">このチャレンジは ここでおわるよ。</p>'+
+ '<div class="leave-actions"><button type="button" value="leave">タイトルへ</button>'+
+ '<button type="button" value="stay" autofocus>つづける</button></div>';
+document.body.append(leaveDialog);
+let pausedRound=null, pausedAt=0;
+$("#back").onclick=()=>{
+ if(!round){menu();return}
+ if(leaveDialog.open)return;
+ pausedRound=round;
+ pausedAt=performance.now();
+ leaveDialog.dataset.screen=active;
+ leaveDialog.showModal();
+};
+leaveDialog.querySelector('[value="stay"]').onclick=()=>leaveDialog.close();
+leaveDialog.querySelector('[value="leave"]').onclick=()=>{leaveDialog.close();menu()};
+leaveDialog.addEventListener("close",()=>{
+ if(round&&round===pausedRound)round.started+=performance.now()-pausedAt;
+ pausedRound=null;
+});
 function chime(ok){
  if(!records.sound)return;
  try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});(ok?[659,880,1047]:[349,294]).forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.075;o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.start(t);o.stop(t+.16)})}catch{}
@@ -130,7 +154,7 @@ function begin(mode){
  const order=shuffle(mode==="review"?records.missed:ids).slice(0,mode==="ten"?10:47);
  if(!order.length){screen(mode,"おさらいは ばっちり！");body.insertAdjacentHTML("beforeend","<p>まちがえた都道府県が、ここに集まるよ。</p>");button("10問にチャレンジ",()=>begin("ten"));return}
  round={mode,order,index:0,correct:0,started:performance.now(),answered:false,tapFirst:Math.random()<.5};enlarged=true;question();
- clearInterval(timer);timer=setInterval(()=>{if(round)$("#count").textContent=(round.index+1)+" / "+round.order.length+"　"+clock(performance.now()-round.started)},200);
+ clearInterval(timer);timer=setInterval(()=>{if(round&&!pausedRound)$("#count").textContent=(round.index+1)+" / "+round.order.length+"　"+clock(performance.now()-round.started)},200);
 }
 function question(){
  const r=round,id=r.order[r.index],tap=(r.index%2===0)===r.tapFirst;r.answered=false;
