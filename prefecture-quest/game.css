@@ -154,3 +154,32 @@ button img,#home img{-webkit-user-drag:none}
  background:var(--tint,#b9ecd0);box-shadow:0 2px 0 var(--edge,#70a38b);
 }
 .leave-dialog .leave-actions button:focus-visible{outline:2px solid var(--ink,#155f49);outline-offset:2px}
+
+/* A brief foreground reaction, with no panel or input capture. */
+.answer-burst{
+ position:fixed;inset:0;z-index:20;display:grid;place-content:center;
+ pointer-events:none;overflow:hidden;color:#df354b;
+ animation:answer-burst-in .98s both;
+}
+.answer-burst-wrong{color:#2472bc}
+.answer-burst .burst-mark{
+ position:relative;width:min(46vw,32dvh,216px);aspect-ratio:1;margin:auto;
+ filter:drop-shadow(0 0 2px white) drop-shadow(0 3px 5px #162a4f45);
+}
+.answer-burst-correct .burst-mark{border:clamp(13px,4vw,25px) solid currentColor;border-radius:50%;box-sizing:border-box}
+.answer-burst-wrong .burst-mark::before,.answer-burst-wrong .burst-mark::after{
+ content:"";position:absolute;left:50%;top:50%;width:96%;height:15%;border-radius:999px;
+ background:currentColor;transform:translate(-50%,-50%) rotate(45deg)
+}
+.answer-burst-wrong .burst-mark::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.answer-burst .companions{
+ position:relative;width:min(49vw,30dvh,200px);height:min(49vw,30dvh,200px);
+ margin:-6% auto 0;filter:drop-shadow(0 3px 4px #172c4459)
+}
+@keyframes answer-burst-in{
+ 0%{opacity:0;transform:scale(.8)}
+ 17%{opacity:1;transform:scale(1.04)}
+ 28%,78%{opacity:1;transform:scale(1)}
+ 100%{opacity:0;transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.answer-burst{animation:none}}
