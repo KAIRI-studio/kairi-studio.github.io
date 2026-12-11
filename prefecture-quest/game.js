@@ -117,7 +117,7 @@ function showAnswerBurst(correct){
  const burst=document.createElement("div");
  burst.className="answer-burst "+(correct?"answer-burst-correct":"answer-burst-wrong");
  burst.setAttribute("aria-hidden","true");
- burst.innerHTML='<span class="burst-mark"></span>'+companions(correct?"cheer":"map");
+ burst.innerHTML='<span class="burst-mark"></span><span class="burst-characters"></span>';
  document.body.append(burst);
  window.setTimeout(()=>burst.remove(),980);
 }
