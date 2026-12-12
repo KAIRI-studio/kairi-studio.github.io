@@ -213,12 +213,12 @@ function finish(r){
  body.firstElementChild.insertAdjacentHTML("beforeend",companions(r.mode==="all"?"finish":"cheer"));
  body.insertAdjacentHTML("beforeend",'<p class="stat">'+r.correct+' / '+r.order.length+'</p><p>せいかいした数　・　解答（かいとう）タイム '+clock(r.ms)+'</p>');
  if(storageError)body.insertAdjacentHTML("beforeend",'<p class="warn">このブラウザには きろくを残せません。せっていで、ファイルに残せます。</p>');
- if(r.mode!=="review")window.offerRanking(r);
  if(r.missed.length){
   body.insertAdjacentHTML("beforeend",'<h2>今回まちがえた県</h2><p>'+r.missed.map(ruby).join("・")+'</p>');
   button("今回のまちがいを もう一度",()=>begin("review",r.missed));
  }
  button("もう一度あそぶ",()=>begin(r.mode,r.order));button("タイトルへ",menu);
+ if(r.mode!=="review")window.offerRanking(r);
 }
 function rankings(mode="ten"){
  screen("rank","自分のランキング");const row=document.createElement("div");row.className="compact ranking-modes";body.append(row);["ten","all"].forEach(m=>button("<span>"+reading(modes[m],modeReadings[m])+"</span>",()=>rankings(m),row,m===mode?"btn primary":"btn"));
@@ -229,6 +229,7 @@ function rankings(mode="ten"){
 }
 function settings(){
  screen("settings","音と きろく");button("セーブ・復元コード",()=>window.openCloudSave());button("ゲームの音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});
+ button("ランキングの なまえ",()=>window.editRankingName());
  body.insertAdjacentHTML("beforeend","<p>このブラウザに記録を保存します。機種変更の前に、きろくを ファイルに残すしてね。</p>");
  button("きろくを ファイルに残す",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kairi-prefecture-quest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  body.insertAdjacentHTML("beforeend",'<label class="file">ファイルから きろくを もどす<input type="file" accept=".json,application/json"></label><p role="status" id="restore"></p><a href="about.html">ゲーム紹介・地図の出典</a>');

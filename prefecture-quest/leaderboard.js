@@ -9,19 +9,78 @@
    return {db,store:db.getFirestore(app),uid:auth.currentUser.uid};
   }).catch(e=>{connection=null;throw e});return connection;
  }
+ const nameKey="kairi.prefectureQuest.rankingName";
+ let playerName="";
+ try{playerName=localStorage.getItem(nameKey)||""}catch{}
+ const nameDialog=document.createElement("dialog");
+ nameDialog.setAttribute("aria-labelledby","ranking-name-heading");
+ nameDialog.innerHTML='<form><h2 id="ranking-name-heading">ランキングの なまえ</h2>'+
+  '<p id="ranking-name-help">なまえを きめると、記録が月間ランキングに自動で登録され、なまえと成績がみんなに見えるよ。本名や学校名は入れないでね。</p>'+
+  '<label>ニックネーム（8文字まで）<input type="text" autocomplete="off" aria-describedby="ranking-name-help" autofocus></label>'+
+  '<p>空欄にして保存すると、自動登録を止められます。</p><p role="status"></p>'+
+  '<button type="submit">保存する</button><button type="button">キャンセル</button></form>';
+ document.body.append(nameDialog);
+ const nameForm=nameDialog.querySelector("form");
+ const nameInput=nameForm.querySelector("input");
+ const nameStatus=nameForm.querySelector('[role="status"]');
+ let onNameSaved=null;
+ nameForm.querySelector('[type="button"]').onclick=()=>nameDialog.close();
+ function editName(onSaved=null){
+  onNameSaved=onSaved;
+  nameInput.value=playerName;
+  nameStatus.textContent="";
+  nameDialog.showModal();
+ }
+ window.editRankingName=()=>editName();
+ nameForm.onsubmit=event=>{
+  event.preventDefault();
+  const name=nameInput.value.trim();
+  if(Array.from(name).length>8){nameStatus.textContent="ニックネームは8文字までです。";return}
+  playerName=name;
+  try{localStorage.setItem(nameKey,name)}catch{}
+  const callback=onNameSaved;
+  onNameSaved=null;
+  nameDialog.close();
+  if(callback)callback(name);
+ };
  window.offerRanking=r=>{
   const period=month();
-  const box=document.createElement("details");box.innerHTML='<summary>月間ランキングに参加</summary><label>ニックネーム（8文字まで）<input type="text" maxlength="8"></label><small>本名や学校名は入れないでね。</small><p role="status"></p>';body.append(box);
-  const status=box.querySelector("p");
-  const send=button("記録を送る",async()=>{
-   const name=box.querySelector("input").value.trim();if(!name){status.textContent="ニックネームを入力してね。";return}
-   send.disabled=true;status.textContent="送信中…";
-   try{const {db,store,uid}=await connect(),ref=db.doc(store,"prefectureBoards",period+"-"+r.mode,"entries",uid);
-    const value=r.correct*1000000000-Math.min(r.ms,999999999);
-    const improved=await db.runTransaction(store,async tx=>{const prev=await tx.get(ref);if(prev.exists()&&prev.data().value>=value)return false;tx.set(ref,{name,correct:r.correct,ms:r.ms,value,updatedAt:db.serverTimestamp()});return true});
-    status.textContent=improved?"記録を登録しました。":"今月の自己ベストを登録済みです。";
-   }catch{status.textContent="月間ランキングに接続できません。端末の記録はランキングから確認できます。";send.disabled=false}
-  },box);
+  const box=document.createElement("section");
+  const status=document.createElement("p");
+  status.setAttribute("role","status");
+  box.append(status);
+  body.append(box);
+  const nameButton=button("なまえを きめる",()=>editName(name=>{
+   if(name)void send(name);else askForName();
+  }),box);
+  const retry=button("ランキングに もう一度送る",()=>void send(playerName),box);
+  retry.hidden=true;
+  function askForName(){
+   status.textContent="なまえを きめると、月間ランキングに 自動でのるよ。";
+   nameButton.hidden=false;
+   retry.hidden=true;
+  }
+  async function send(name){
+   if(!name){askForName();return}
+   nameButton.hidden=true;
+   retry.hidden=true;
+   status.textContent="ランキングに 自動で送っています…";
+   try{
+    const {db,store,uid}=await connect(),ref=db.doc(store,"prefectureBoards",period+"-"+r.mode,"entries",uid);
+    const value=r.correct*1000000000-r.ms;
+    const improved=await db.runTransaction(store,async tx=>{
+     const prev=await tx.get(ref);
+     if(prev.exists()&&prev.data().value>=value)return false;
+     tx.set(ref,{name,correct:r.correct,ms:r.ms,value,updatedAt:db.serverTimestamp()});
+     return true;
+    });
+    status.textContent=improved?"月間ランキングに 登録しました。":"今月の自己ベストを 登録ずみです。";
+   }catch{
+    status.textContent="月間ランキングに 接続できませんでした。";
+    retry.hidden=false;
+   }
+  }
+  if(playerName)void send(playerName);else askForName();
  };
  window.monthlyBoard=async mode=>{
   screen("rank",modes[mode]+"・月間ランキング");const state=document.createElement("p");body.append(state);state.textContent="読み込み中…";button("端末のランキングへ",()=>rankings(mode));
