@@ -110,6 +110,7 @@ button img,#home img{-webkit-user-drag:none}
  zoom:var(--panel-scale,1);-webkit-text-size-adjust:none;text-size-adjust:none;
  --menu-h:176px;--menu-bottom:20px;
 }
+.fit-portrait .title-petals{display:none}
 .fit-portrait .title-menu{left:50%;width:94%;gap:6px}
 .fit-portrait .title-menu button{padding:4px 8px;gap:8px}
 .fit-portrait .mode-icon{width:36px;height:36px}
