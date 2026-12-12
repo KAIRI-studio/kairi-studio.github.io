@@ -117,7 +117,7 @@ function showAnswerBurst(mapBox,correct){
  burst.setAttribute("aria-hidden","true");
  burst.innerHTML='<div class="burst-art"><span class="burst-mark"></span><span class="burst-characters"></span></div>';
  mapBox.append(burst);
- window.setTimeout(()=>burst.remove(),900);
+ window.setTimeout(()=>burst.remove(),1300);
 }
 function learnMenu(){
  screen("learn","どの地方を おぼえる？");

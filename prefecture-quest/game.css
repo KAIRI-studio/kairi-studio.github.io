@@ -163,7 +163,7 @@ button img,#home img{-webkit-user-drag:none}
 .answer-burst{
  position:absolute;inset:0;z-index:1;display:grid;place-items:center;
  container-type:size;pointer-events:none;color:#df354b;
- animation:answer-burst-in .9s both;
+ animation:answer-burst-in 1.3s both;
 }
 .burst-art{
  --size:min(65cqw,80cqh,205px);
