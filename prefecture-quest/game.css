@@ -61,6 +61,10 @@ dialog{max-width:min(92vw,410px);border:2px solid #75b8ce;border-radius:20px;col
 #panel .btn,#panel select,#panel .file{border:1px solid #aabdb9;box-shadow:none;border-radius:10px;color:#173f43;background:#fffefb}
 #panel .btn.primary{background:#22665f;color:white;border-color:#22665f}
 .btn.nav-next,.btn.nav-home{display:flex;align-items:center;justify-content:center;gap:8px}
+/* Keep the next button on a single paint layer in mobile browsers. */
+#panel #body .nav-next{display:block;text-align:center;filter:none;transform:none}
+#panel #body .nav-next::after{content:none}
+#panel #body .nav-next:active{opacity:.85}
 .btn.nav-next::after,.btn.nav-home::before{content:"";width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
 .btn.nav-home::before{transform:rotate(-135deg)}
 
