@@ -221,11 +221,23 @@ function finish(r){
  if(r.mode!=="review")window.offerRanking(r);
 }
 function rankings(mode="ten"){
- screen("rank","自分のランキング");const row=document.createElement("div");row.className="compact ranking-modes";body.append(row);["ten","all"].forEach(m=>button("<span>"+reading(modes[m],modeReadings[m])+"</span>",()=>rankings(m),row,m===mode?"btn primary":"btn"));
- button("みんなの 今月のランキング",()=>window.monthlyBoard(mode));
- const history=records.scores[mode];const list=document.createElement("ol");list.className="list";body.append(list);
- if(!history.length)body.insertAdjacentHTML("beforeend","<p>まだ きろくが ありません。</p>");
- history.forEach(e=>{const li=document.createElement("li");li.textContent=e.correct+"問正解　"+clock(e.ms)+(e.answerOnly===true?"":"（旧タイム）");list.append(li)});
+ screen("rank","今月のランキング");
+ const row=document.createElement("div");
+ row.className="compact ranking-modes";
+ body.append(row);
+ for(const m of ["ten","all"]){
+  const tab=button("<span>"+reading(modes[m],modeReadings[m])+"</span>",()=>rankings(m),row,m===mode?"btn primary":"btn");
+  tab.setAttribute("aria-pressed",String(m===mode));
+ }
+ const history=records.scores[mode];
+ const best=history.find(e=>e.answerOnly===true)??history[0];
+ const summary=document.createElement("p");
+ summary.textContent="じぶんのベスト　"+(best?best.correct+"問正解　"+clock(best.ms)+(best.answerOnly===true?"":"（旧タイム）"):"まだ きろくがありません");
+ body.append(summary);
+ body.insertAdjacentHTML("beforeend","<h2>みんなの順位</h2>");
+ const standings=document.createElement("div");
+ body.append(standings);
+ void window.monthlyBoard(mode,standings);
 }
 function settings(){
  screen("settings","音と きろく");button("セーブ・復元コード",()=>window.openCloudSave());button("ゲームの音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});

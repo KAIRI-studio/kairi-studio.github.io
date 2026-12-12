@@ -82,10 +82,31 @@
   }
   if(playerName)void send(playerName);else askForName();
  };
- window.monthlyBoard=async mode=>{
-  screen("rank",modes[mode]+"・月間ランキング");const state=document.createElement("p");body.append(state);state.textContent="読み込み中…";button("端末のランキングへ",()=>rankings(mode));
-  try{const {db,store}=await connect();const ref=db.collection(store,"prefectureBoards",month()+"-"+mode,"entries");const snap=await db.getDocsFromServer(db.query(ref,db.orderBy("value","desc"),db.limit(50)));if(!state.isConnected)return;
-   state.textContent=snap.empty?"今月の記録はまだありません。":"今月の上位 "+snap.size+"人";const list=document.createElement("ol");body.append(list);snap.forEach(doc=>{const e=doc.data(),li=document.createElement("li");li.textContent=e.name+"　"+e.correct+"問　"+clock(e.ms);list.append(li)});
-  }catch{state.textContent="月間ランキングを読み込めませんでした。"}
+ window.monthlyBoard=async (mode,standings)=>{
+  standings.replaceChildren();
+  const status=document.createElement("p");
+  status.setAttribute("role","status");
+  status.textContent="読み込み中…";
+  standings.append(status);
+  try{
+   const {db,store}=await connect();
+   const ref=db.collection(store,"prefectureBoards",month()+"-"+mode,"entries");
+   const snap=await db.getDocsFromServer(db.query(ref,db.orderBy("value","desc"),db.limit(50)));
+   if(!standings.isConnected)return;
+   status.textContent=snap.empty?"今月の記録はまだありません。":"今月の上位 "+snap.size+"人";
+   if(snap.empty)return;
+   const list=document.createElement("ol");
+   list.className="list";
+   snap.forEach(doc=>{
+    const entry=doc.data(),item=document.createElement("li");
+    item.textContent=entry.name+"　"+entry.correct+"問　"+clock(entry.ms);
+    list.append(item);
+   });
+   standings.append(list);
+  }catch{
+   if(!standings.isConnected)return;
+   status.textContent="月間ランキングを読み込めませんでした。";
+   button("読みなおす",()=>void window.monthlyBoard(mode,standings),standings);
+  }
  };
 })();
