@@ -171,12 +171,9 @@ function question(){
  body.firstElementChild.insertAdjacentHTML("beforeend",companions("guide"));
  panel.classList.add("quiz-panel");
  const svg=map(id,tap?answer:null,tap?0:id);
- const controls=document.createElement("div");
- controls.className="buttons quiz-controls";
  const choices=document.createElement("div");
- choices.className="buttons";
- controls.append(choices);
- body.append(controls);
+ choices.className="buttons quiz-controls";
+ body.append(choices);
  if(!tap){
  const near=shuffle(members(region(id)).filter(n=>n!==id));const others=[...near,...shuffle(ids.filter(n=>region(n)!==region(id)))].slice(0,2);
  shuffle([id,...others]).forEach(n=>button(ruby(n),()=>answer(n),choices,"btn answer"));
@@ -189,12 +186,12 @@ function question(){
  body.firstElementChild.querySelector('.companions').className='companions companions-'+(ok?'cheer':'map');
  svg.parentElement.classList.add("has-answer");
  showAnswerBurst(svg.parentElement,ok);
- choices.inert=true;
- const result=document.createElement("div");
- result.className="buttons";
- controls.append(result);
- result.innerHTML='<div role="status" class="feedback '+(ok?"good":"bad")+'"><b>'+(ok?"せいかい！":"おしい！")+'</b>　正解は '+ruby(id)+(ok?"":"<br><small>えらんだ答え　"+ruby(n)+"</small>")+'</div>';
- const next=button(r.index+1===r.order.length?"結果を見る":"次の問題へ",()=>{if(++r.index===r.order.length)finish(r);else question()},result,"btn primary");next.focus({preventScroll:true});next.scrollIntoView({block:"nearest"});
+ const keyboardAnswer=document.activeElement?.matches(":focus-visible");
+ choices.style.minBlockSize=getComputedStyle(choices).blockSize;
+ choices.classList.add("has-result");
+ choices.innerHTML='<div role="status" class="feedback '+(ok?"good":"bad")+'"><b>'+(ok?"せいかい！":"おしい！")+'</b>　正解は '+ruby(id)+(ok?"":"<br><small>えらんだ答え　"+ruby(n)+"</small>")+'</div>';
+ const next=button(r.index+1===r.order.length?"結果を見る":"次の問題へ",()=>{if(++r.index===r.order.length)finish(r);else question()},choices,"btn primary");
+ if(keyboardAnswer)next.focus({preventScroll:true});
  }
 }
 function finish(r){

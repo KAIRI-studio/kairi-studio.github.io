@@ -134,9 +134,8 @@ button img,#home img{-webkit-user-drag:none}
 .quiz-panel .companions{width:48px;height:48px}
 /* Reserve room for three choices or a two-line result and the next button. */
 .quiz-panel #body > .buttons{min-block-size:164px;align-content:start}
-/* Keep the original choices in the grid so font metrics cannot shift the map. */
-.quiz-controls > .buttons{grid-area:1 / 1;align-self:start;min-width:0}
-.quiz-controls > [inert]{visibility:hidden}
+.quiz-controls.has-result{display:block}
+.quiz-controls.has-result > .nav-next{margin-top:8px}
 .quiz-panel .feedback{margin:0}
 .quiz-panel .map.has-answer .prefecture.target{
  stroke:#91410c;stroke-width:1.6px;
