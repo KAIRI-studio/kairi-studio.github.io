@@ -104,6 +104,21 @@ button img,#home img{-webkit-user-drag:none}
 /* Fit the game canvas to the stable mobile viewport, as in Kanji Quest. */
 #app{height:100dvh;display:grid;place-items:center}
 #panel{width:var(--panel-width,100%);height:var(--panel-height,100%);max-height:none;zoom:var(--panel-scale,1)}
+/* Keep a centered portrait canvas when a phone is turned sideways. */
+.fit-portrait #home{
+ position:relative;inset:auto;width:var(--panel-width);height:var(--panel-height);
+ zoom:var(--panel-scale,1);container-type:size;
+ --menu-h:clamp(154px,27cqh,212px);--menu-bottom:3cqh;
+}
+.fit-portrait .title-menu{left:50%;width:94cqw}
+.fit-portrait #home .title-emblem{
+ left:50%;top:3.5cqh;width:min(80cqw,47cqh);height:24cqh;
+}
+.fit-portrait .title-party{
+ left:50%;bottom:calc(var(--menu-h) + var(--menu-bottom) + 1cqh);
+ height:min(44cqh,87cqw);max-width:92cqw;
+}
+.fit-portrait .title-studio{left:14px;top:9px}
 #panel header{padding-top:max(6px,env(safe-area-inset-top))}
 #panel #body{padding-bottom:max(14px,env(safe-area-inset-bottom))}
 @media(pointer:coarse) and (display-mode:browser){

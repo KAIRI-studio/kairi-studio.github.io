@@ -240,13 +240,16 @@ function fitGamePanel(){
  const app=document.getElementById("app");
  const viewport=window.visualViewport;
  const available=viewport?.scale===1?Math.min(app.clientHeight,viewport.height):app.clientHeight;
- const mobile=window.matchMedia("(max-width:600px)").matches;
+ const portraitCanvas=window.matchMedia("(pointer:coarse) and (orientation:landscape) and (max-height:600px)").matches;
+ const mobile=portraitCanvas||window.matchMedia("(max-width:600px)").matches;
  const scale=Math.min(1,available/(mobile?650:740));
  if(!scale)return;
+ app.classList.toggle("fit-portrait",portraitCanvas);
  app.style.setProperty("--panel-scale",scale);
- app.style.setProperty("--panel-width",app.clientWidth/scale+"px");
+ app.style.setProperty("--panel-width",(portraitCanvas?390:app.clientWidth/scale)+"px");
  app.style.setProperty("--panel-height",available/scale+"px");
 }
 fitGamePanel();
 window.addEventListener("resize",fitGamePanel);
+window.addEventListener("pageshow",fitGamePanel);
 window.visualViewport?.addEventListener("resize",fitGamePanel);
