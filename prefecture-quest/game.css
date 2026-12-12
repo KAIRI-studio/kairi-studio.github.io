@@ -128,6 +128,8 @@ button img,#home img{-webkit-user-drag:none}
 .quiz-panel .map svg{position:absolute;inset:0;width:100%;height:100%}
 .quiz-panel .with-companions{margin-bottom:5px;min-height:44px}
 .quiz-panel .companions{width:48px;height:48px}
+/* Reserve room for three choices or a two-line result and the next button. */
+.quiz-panel #body > .buttons{min-block-size:164px;align-content:start}
 .quiz-panel .feedback{margin:0}
 .quiz-panel .map.has-answer .prefecture.target{
  stroke:#91410c;stroke-width:1.6px;
