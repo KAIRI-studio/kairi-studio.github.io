@@ -221,7 +221,7 @@ function finish(r){
  button("もう一度あそぶ",()=>begin(r.mode,r.order));button("タイトルへ",menu);
 }
 function rankings(mode="ten"){
- screen("rank","自分のランキング");const row=document.createElement("div");row.className="compact";body.append(row);["ten","all"].forEach(m=>button(reading(modes[m],modeReadings[m]),()=>rankings(m),row,m===mode?"btn primary":"btn"));
+ screen("rank","自分のランキング");const row=document.createElement("div");row.className="compact ranking-modes";body.append(row);["ten","all"].forEach(m=>button("<span>"+reading(modes[m],modeReadings[m])+"</span>",()=>rankings(m),row,m===mode?"btn primary":"btn"));
  button("みんなの 今月のランキング",()=>window.monthlyBoard(mode));
  const history=records.scores[mode];const list=document.createElement("ol");list.className="list";body.append(list);
  if(!history.length)body.insertAdjacentHTML("beforeend","<p>まだ きろくが ありません。</p>");
