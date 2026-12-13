@@ -13,18 +13,19 @@
  let playerName="";
  try{playerName=localStorage.getItem(nameKey)||""}catch{}
  const nameDialog=document.createElement("dialog");
+ nameDialog.className="ranking-name-dialog";
  nameDialog.setAttribute("aria-labelledby","ranking-name-heading");
  nameDialog.innerHTML='<form><h2 id="ranking-name-heading">ランキングの なまえ</h2>'+
   '<p id="ranking-name-help">なまえを きめると、記録が月間ランキングに自動で登録され、なまえと成績がみんなに見えるよ。本名や学校名は入れないでね。</p>'+
   '<label>ニックネーム（8文字まで）<input type="text" autocomplete="off" aria-describedby="ranking-name-help" autofocus></label>'+
   '<p>空欄にして保存すると、自動登録を止められます。</p><p role="status"></p>'+
-  '<button type="submit">保存する</button><button type="button">キャンセル</button></form>';
+  '<button type="submit" data-save>保存する</button><button type="button" data-cancel>キャンセル</button></form>';
  document.body.append(nameDialog);
  const nameForm=nameDialog.querySelector("form");
  const nameInput=nameForm.querySelector("input");
  const nameStatus=nameForm.querySelector('[role="status"]');
  let onNameSaved=null;
- nameForm.querySelector('[type="button"]').onclick=()=>nameDialog.close();
+ nameForm.querySelector("[data-cancel]").onclick=()=>nameDialog.close();
  function editName(onSaved=null){
   onNameSaved=onSaved;
   nameInput.value=playerName;
@@ -32,17 +33,21 @@
   nameDialog.showModal();
  }
  window.editRankingName=()=>editName();
- nameForm.onsubmit=event=>{
-  event.preventDefault();
+ function saveName(){
   const name=nameInput.value.trim();
   if(Array.from(name).length>8){nameStatus.textContent="ニックネームは8文字までです。";return}
+  try{localStorage.setItem(nameKey,name)}catch{
+   nameStatus.textContent="このブラウザに なまえを 保存できませんでした。";
+   return;
+  }
   playerName=name;
-  try{localStorage.setItem(nameKey,name)}catch{}
   const callback=onNameSaved;
   onNameSaved=null;
   nameDialog.close();
   if(callback)callback(name);
- };
+ }
+ nameForm.querySelector("[data-save]").onclick=event=>{event.preventDefault();saveName()};
+ nameForm.onsubmit=event=>{event.preventDefault();saveName()};
  window.offerRanking=r=>{
   const period=month();
   const box=document.createElement("section");
