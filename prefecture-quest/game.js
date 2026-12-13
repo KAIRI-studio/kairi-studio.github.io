@@ -283,7 +283,13 @@ function rankings(mode="ten"){
 }
 function settings(){
  screen("settings","音と きろく");button("セーブ・復元コード",()=>window.openCloudSave());button("ゲームの音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});
- button("ランキングの なまえ",()=>window.editRankingName());
+ const nickname=button('<span>ランキングの なまえ</span><strong></strong><small></small>',()=>window.editRankingName(updateNickname),body,"btn ranking-name-setting");
+ function updateNickname(){
+  const name=window.getRankingName();
+  nickname.querySelector("strong").textContent=name||"未設定";
+  nickname.querySelector("small").textContent=name?"自動登録オン · かえる":"自動登録オフ · なまえを きめる";
+ }
+ updateNickname();
  body.insertAdjacentHTML("beforeend","<p>このブラウザに記録を保存します。機種変更の前に、きろくを ファイルに残してね。</p>");
  button("きろくを ファイルに残す",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kairi-prefecture-quest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  const picker=document.createElement("input");
