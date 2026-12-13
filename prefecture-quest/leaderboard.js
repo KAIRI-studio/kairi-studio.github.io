@@ -32,7 +32,8 @@
   nameStatus.textContent="";
   nameDialog.showModal();
  }
- window.editRankingName=()=>editName();
+ window.getRankingName=()=>playerName;
+ window.editRankingName=editName;
  function saveName(){
   const name=nameInput.value.trim();
   if(Array.from(name).length>8){nameStatus.textContent="ニックネームは8文字までです。";return}
