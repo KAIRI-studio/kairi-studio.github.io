@@ -258,6 +258,7 @@ button img,#home img{-webkit-user-drag:none}
 .map-answer-mark{color:#175a48}
 .map-answer-mark.is-wrong{color:#8d302c}
 #restore:empty{display:none}
+.ranking-name-dialog input[type="text"]{font-size:16px;min-width:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ranking-name-dialog [data-save]{-webkit-appearance:none;appearance:none;min-height:44px;background:#584178;color:#fff;border-color:#584178;font-weight:700;touch-action:manipulation}
 .ranking-name-dialog [data-cancel]{-webkit-appearance:none;appearance:none;min-height:44px;color:#163553;touch-action:manipulation}
 .ranking-name-dialog [role="status"]:empty{display:none}
@@ -822,6 +823,7 @@ function settings(){
 home.querySelectorAll(".title-menu button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==="learn")learnMenu();else if(m==="rank")rankings();else if(m==="settings")settings();else begin(m)});
 
 function fitGamePanel(){
+ if(document.querySelector(".ranking-name-dialog[open]"))return;
  const app=document.getElementById("app");
  const viewport=window.visualViewport;
  const available=viewport?.scale===1?Math.min(app.clientHeight,viewport.height):app.clientHeight;
@@ -862,11 +864,12 @@ window.visualViewport?.addEventListener("resize",fitGamePanel);
   '<p>空欄にして保存すると、自動登録を止められます。</p><p role="status"></p>'+
   '<button type="submit" data-save>保存する</button><button type="button" data-cancel>キャンセル</button></form>';
  document.body.append(nameDialog);
+ nameDialog.addEventListener("close",()=>requestAnimationFrame(fitGamePanel));
  const nameForm=nameDialog.querySelector("form");
  const nameInput=nameForm.querySelector("input");
  const nameStatus=nameForm.querySelector('[role="status"]');
  let onNameSaved=null;
- nameForm.querySelector("[data-cancel]").onclick=()=>nameDialog.close();
+ nameForm.querySelector("[data-cancel]").onclick=()=>{nameInput.blur();nameDialog.close()};
  function editName(onSaved=null){
   onNameSaved=onSaved;
   nameInput.value=playerName;
@@ -885,6 +888,7 @@ window.visualViewport?.addEventListener("resize",fitGamePanel);
   playerName=name;
   const callback=onNameSaved;
   onNameSaved=null;
+  nameInput.blur();
   nameDialog.close();
   if(callback)callback(name);
  }
