@@ -274,17 +274,20 @@ button img,#home img{-webkit-user-drag:none}
 .quest-intro-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,5dvh,52px);width:min(100%,560px);height:100%;border:1px solid #6e959e;border-radius:5px;overflow:hidden;background:linear-gradient(0deg,#091e2d8c,transparent 68%),url("trail-landscape.webp") center / cover no-repeat;box-shadow:0 0 24px #07151b}
 .quest-intro-card h1{margin:0;width:94%;height:min(40dvh,320px)}
 .quest-intro-card h1 img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0d2438aa)}
-.quest-start{width:min(78%,360px);min-height:48px;padding:clamp(8px,1.6dvh,17px) 16px;border:3px solid #f2cc69;border-radius:18px;background:linear-gradient(#3985d0,#133765);box-shadow:0 5px 0 #563417,0 10px 18px #101c35a0;color:white;font:900 clamp(19px,4dvh,30px) system-ui,sans-serif;text-shadow:0 2px 3px #112d4f}
+.quest-intro-actions{position:relative;z-index:1;display:grid;justify-items:center;gap:10px;width:min(86%,360px)}
+.quest-intro-actions .title-guide{display:grid;justify-items:center;min-height:44px;padding:4px 12px;border:1px solid #edcb78;border-radius:9px;background:#142840e8;color:#fff4ce;font:650 13px/1.35 system-ui,sans-serif;text-underline-offset:3px}
+.quest-intro-actions .title-guide small{font-size:11px;font-weight:500}
+.quest-start{width:100%;min-height:48px;padding:clamp(8px,1.6dvh,17px) 16px;border:3px solid #f2cc69;border-radius:18px;background:linear-gradient(#3985d0,#133765);box-shadow:0 5px 0 #563417,0 10px 18px #101c35a0;color:white;font:900 clamp(19px,4dvh,30px) system-ui,sans-serif;text-shadow:0 2px 3px #112d4f}
 .quest-start:focus-visible,.quest-brand:focus-visible{outline:3px solid #e6b43d;outline-offset:4px}
 
 .quest-brand{z-index:1001;animation:quest-brand-fade 3s ease both;animation-play-state:paused}
 .quest-brand img{animation:quest-brand-float 2.7s ease-in-out both;animation-play-state:paused}
 .quest-intro-card h1,.quest-start{position:relative;z-index:1}
 .quest-intro-card h1{animation:quest-title-reveal .9s ease 4.15s both;animation-play-state:paused}
-.quest-start{animation:quest-title-reveal .9s ease 4.25s both;animation-play-state:paused}
+.quest-intro-actions{animation:quest-title-reveal .9s ease 4.25s both;animation-play-state:paused}
 .quest-intro-card .title-petals{z-index:0}
-.quest-opening .quest-brand,.quest-opening .quest-brand img,.quest-opening .quest-intro-card h1,.quest-opening .quest-start{animation-play-state:running}
-.quest-title-skip .quest-intro-card h1,.quest-title-skip .quest-start{animation:none}
+.quest-opening .quest-brand,.quest-opening .quest-brand img,.quest-opening .quest-intro-card h1,.quest-opening .quest-intro-actions{animation-play-state:running}
+.quest-title-skip .quest-intro-card h1,.quest-title-skip .quest-intro-actions{animation:none}
 @keyframes quest-brand-fade{0%,72%{opacity:1}100%{opacity:0}}
 @keyframes quest-brand-float{0%{opacity:0;transform:translateY(18px) scale(.97)}20%{opacity:1;transform:translateY(0)}68%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-14px) scale(1.02)}}
 @keyframes quest-title-reveal{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -292,13 +295,13 @@ button img,#home img{-webkit-user-drag:none}
 .quest-shutter span{position:absolute;left:0;right:0;height:51%;background:#02070c}
 .quest-shutter span:first-child{top:0;transform:translateY(-101%)}
 .quest-shutter span:last-child{bottom:0;transform:translateY(101%)}
-@media(prefers-reduced-motion:reduce){.quest-brand,.quest-brand img,.quest-intro-card h1,.quest-start{animation:none}}
+@media(prefers-reduced-motion:reduce){.quest-brand,.quest-brand img,.quest-intro-card h1,.quest-intro-actions{animation:none}}
 </style><link rel="preload" as="image" href="answer-reactions.webp"></head><body><div class="title-scene" aria-hidden="true"></div>
 <button type="button" class="quest-brand" id="quest-brand" aria-label="KAIRI studio。タップでタイトルへ"><img src="https://kairi-studio.github.io/kuku-collect/assets/kairi-studio-logo.png" alt="KAIRI studio"></button>
 <section class="quest-intro" id="quest-intro" aria-label="都道府県クエストのタイトル" inert><div class="quest-intro-card">
 <div class="title-petals" aria-hidden="true"><i style="--left:3%;--fall:7s;--delay:-0.0s;--drift:16px;--size:7px"></i><i style="--left:40%;--fall:8s;--delay:-3.1s;--drift:27px;--size:9px"></i><i style="--left:77%;--fall:9s;--delay:-6.2s;--drift:38px;--size:11px"></i><i style="--left:14%;--fall:10s;--delay:-0.2s;--drift:49px;--size:13px"></i><i style="--left:51%;--fall:11s;--delay:-3.3s;--drift:16px;--size:15px"></i><i style="--left:88%;--fall:7s;--delay:-6.4s;--drift:27px;--size:7px"></i><i style="--left:25%;--fall:8s;--delay:-0.4s;--drift:38px;--size:9px"></i><i style="--left:62%;--fall:9s;--delay:-3.5s;--drift:49px;--size:11px"></i><i style="--left:99%;--fall:10s;--delay:-6.6s;--drift:16px;--size:13px"></i><i style="--left:36%;--fall:11s;--delay:-0.6s;--drift:27px;--size:15px"></i><i style="--left:73%;--fall:7s;--delay:-3.7s;--drift:38px;--size:7px"></i><i style="--left:10%;--fall:8s;--delay:-6.8s;--drift:49px;--size:9px"></i><i style="--left:47%;--fall:9s;--delay:-0.8s;--drift:16px;--size:11px"></i><i style="--left:84%;--fall:10s;--delay:-3.9s;--drift:27px;--size:13px"></i><i style="--left:21%;--fall:11s;--delay:-7.0s;--drift:38px;--size:15px"></i><i style="--left:58%;--fall:7s;--delay:-1.0s;--drift:49px;--size:7px"></i><i style="--left:95%;--fall:8s;--delay:-4.1s;--drift:16px;--size:9px"></i><i style="--left:32%;--fall:9s;--delay:-7.2s;--drift:27px;--size:11px"></i></div>
 <h1><img src="quest-logo.webp" width="920" height="523" alt="都道府県クエスト"></h1>
-<button type="button" class="quest-start" id="quest-start" disabled>はじめる</button>
+<div class="quest-intro-actions"><button type="button" class="quest-start" id="quest-start" disabled>はじめる</button><a class="title-guide" href="guide.html"><small>小4〜小6の 日本地図・10問／47問</small><span>あそびかた・学べること</span></a></div>
 </div></section>
 <div class="quest-shutter" id="quest-shutter" aria-hidden="true" hidden><span></span><span></span></div>
 <main id="app" inert>
