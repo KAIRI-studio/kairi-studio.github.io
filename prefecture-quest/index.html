@@ -283,8 +283,8 @@ button img,#home img{-webkit-user-drag:none}
 .quest-brand{z-index:1001;animation:quest-brand-fade 3s ease both;animation-play-state:paused}
 .quest-brand img{animation:quest-brand-float 2.7s ease-in-out both;animation-play-state:paused}
 .quest-intro-card h1,.quest-start{position:relative;z-index:1}
-.quest-intro-card h1{animation:quest-title-reveal .9s ease 4.15s both;animation-play-state:paused}
-.quest-intro-actions{animation:quest-title-reveal .9s ease 4.25s both;animation-play-state:paused}
+.quest-intro-card h1{animation:quest-title-reveal .9s ease 3.35s both;animation-play-state:paused}
+.quest-intro-actions{animation:quest-title-reveal .9s ease 3.45s both;animation-play-state:paused}
 .quest-intro-card .title-petals{z-index:0}
 .quest-opening .quest-brand,.quest-opening .quest-brand img,.quest-opening .quest-intro-card h1,.quest-opening .quest-intro-actions{animation-play-state:running}
 .quest-title-skip .quest-intro-card h1,.quest-title-skip .quest-intro-actions{animation:none}
@@ -426,7 +426,7 @@ leaveDialog.addEventListener("close",()=>{
 const titleBgm=new Audio("./audio/title-bgm.mp3");
 titleBgm.preload="metadata";
 titleBgm.loop=true;
-titleBgm.volume=.14;
+titleBgm.volume=.12;
 // Start just before the music becomes audible in the opening.
 titleBgm.currentTime=2.65;
 
@@ -545,7 +545,7 @@ brandScreen.onclick=()=>{
 };
 document.body.classList.add("quest-opening");
 setTimeout(finishBrandScreen,reducedOpening.matches?450:3000);
-setTimeout(enableQuestStart,reducedOpening.matches?450:5150);
+setTimeout(enableQuestStart,reducedOpening.matches?450:4350);
 
 function openQuestHome(){
  introScreen.hidden=true;
