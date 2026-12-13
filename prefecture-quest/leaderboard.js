@@ -95,14 +95,18 @@
    if(!standings.isConnected)return;
    status.textContent=snap.empty?"今月の記録はまだありません。":"今月の上位 "+snap.size+"人";
    if(snap.empty)return;
-   const list=document.createElement("ol");
-   list.className="list";
+   const table=document.createElement("table");
+   table.setAttribute("aria-label","今月の順位");
+   table.innerHTML='<thead><tr><th scope="col">順位</th><th scope="col">なまえ</th><th scope="col">正解</th><th scope="col">タイム</th></tr></thead>';
+   const rows=table.createTBody();
+   let rank=0;
    snap.forEach(doc=>{
-    const entry=doc.data(),item=document.createElement("li");
-    item.textContent=entry.name+"　"+entry.correct+"問　"+clock(entry.ms);
-    list.append(item);
+    const entry=doc.data(),row=rows.insertRow();
+    for(const value of [++rank,entry.name,entry.correct+"問",clock(entry.ms)]){
+     row.insertCell().textContent=value;
+    }
    });
-   standings.append(list);
+   standings.append(table);
   }catch{
    if(!standings.isConnected)return;
    status.textContent="月間ランキングを読み込めませんでした。";
