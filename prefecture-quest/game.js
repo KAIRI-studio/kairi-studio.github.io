@@ -79,7 +79,36 @@ function map(target,onPick,highlight,wrong=0,lockedRegion=null){
   });
  }
  const base=svg.getScreenCTM().inverse();
- const points=[];
+ const points=[], answerMarkers=[];
+ function markAnswer(id,isWrong){
+  const area=areas.find(g=>Number(g.dataset.code)===id);
+  const shapes=[...area.querySelectorAll("path,polygon")];
+  const shape=shapes.reduce((best,node)=>{
+   const a=best.getBBox(),b=node.getBBox();
+   return b.width*b.height>a.width*a.height?node:best;
+  });
+  const bounds=shape.getBBox(),matrix=svg.getScreenCTM().inverse().multiply(shape.getScreenCTM());
+  const point=new DOMPoint(bounds.x+bounds.width/2,bounds.y+bounds.height/2).matrixTransform(matrix);
+  const marker=document.createElementNS(svg.namespaceURI,"g");
+  marker.setAttribute("class","map-answer-mark"+(isWrong?" is-wrong":""));
+  marker.setAttribute("aria-hidden","true");
+  marker.innerHTML='<circle r="9"></circle><path d="'+(isWrong?'M-3.5 -3.5 3.5 3.5 M3.5 -3.5 -3.5 3.5':'M-4 0 -1 3 4 -3')+'"></path>';
+  svg.append(marker);
+  answerMarkers.push({marker,point});
+ }
+ function positionMarkers(){
+  if(!answerMarkers.length)return;
+  const view=svg.viewBox.baseVal;
+  const scale=Math.max(view.width,view.height)/295;
+  for(const {marker,point} of answerMarkers){
+   marker.setAttribute("transform",`translate(${point.x} ${point.y}) scale(${scale})`);
+  }
+ }
+ svg.showAnswerMarks=(correct,incorrect)=>{
+  markAnswer(correct,false);
+  if(incorrect)markAnswer(incorrect,true);
+  positionMarkers();
+ };
  for(const g of areas){
   const id=Number(g.dataset.code);
   g.classList.toggle("target",id===highlight);g.classList.toggle("wrong",id===wrong);
@@ -105,7 +134,7 @@ function map(target,onPick,highlight,wrong=0,lockedRegion=null){
  }
  fit();
  const tools=document.createElement("div");tools.className="map-tools";body.append(tools);const label=document.createElement("strong");label.className="tag";tools.append(label);
- const zoom=button("",()=>{enlarged=!enlarged;fit();update()},tools);function update(){label.innerHTML=enlarged?reading(regions[region(target)],regionReadings[region(target)])+"の地図":"全国の地図";zoom.textContent=enlarged?"全国を見る":"地方を大きく見る"}update();
+ const zoom=button("",()=>{enlarged=!enlarged;fit();positionMarkers();update()},tools);function update(){label.innerHTML=enlarged?reading(regions[region(target)],regionReadings[region(target)])+"の地図":"全国の地図";zoom.textContent=enlarged?"全国を見る":"地方を大きく見る"}update();
  return svg;
 }
 function companions(pose){
@@ -156,7 +185,13 @@ function learn(id){
  body.firstElementChild.insertAdjacentHTML("beforeend",companions("map"));
  map(id,learn,id,0,region(id));const row=document.createElement("div");row.className="compact";body.append(row);
  const group=members(region(id)),i=group.indexOf(id);
- button("地方をえらぶ",learnMenu,row);button(i===group.length-1?"地方をえらぶ":"次の県へ",()=>i===group.length-1?learnMenu():learn(group[i+1]),row,"btn primary");
+ if(i===group.length-1){
+  button("地方えらびへ",learnMenu,body,"btn primary");
+  row.remove();
+ }else{
+  button("地方をえらぶ",learnMenu,row);
+  button("次の県へ",()=>learn(group[i+1]),row,"btn primary");
+ }
 }
 function begin(mode,reviewIds=records.missed){
  const order=shuffle(mode==="review"?reviewIds:ids).slice(0,mode==="ten"?10:47);
@@ -195,12 +230,14 @@ function question(){
  if(ok){r.correct++;if(r.mode==="review")records.missed=records.missed.filter(x=>x!==id)}else{add(r.missed,id);add(records.missed,id)}
  save();svg.querySelector('[data-code="'+id+'"]')?.classList.add("target");if(!ok)svg.querySelector('[data-code="'+n+'"]')?.classList.add("wrong");
  body.firstElementChild.querySelector('.companions').className='companions companions-'+(ok?'cheer':'map');
+ svg.showAnswerMarks(id,ok?0:n);
  svg.parentElement.classList.add("has-answer");
  showAnswerBurst(svg.parentElement,ok);
  const keyboardAnswer=document.activeElement?.matches(":focus-visible");
  choices.style.minBlockSize=getComputedStyle(choices).blockSize;
  choices.classList.add("has-result");
- choices.innerHTML='<div role="status" class="feedback '+(ok?"good":"bad")+'"><b>'+(ok?"せいかい！":"おしい！")+'</b>　正解は '+ruby(id)+(ok?"":"<br><small>えらんだ答え　"+ruby(n)+"</small>")+'</div>';
+ choices.innerHTML='<div role="status" class="feedback '+(ok?"good":"bad")+'"><div class="feedback-line"><strong>○ せいかい</strong>'+ruby(id)+'</div>'+
+  (ok?"":'<div class="feedback-line"><strong>× えらんだ答え</strong>'+ruby(n)+'</div>')+'</div>';
  const next=button(r.index+1===r.order.length?"結果を見る":"次の問題へ",()=>{if(++r.index===r.order.length)finish(r);else question()},choices,"btn primary");
  if(keyboardAnswer)next.focus({preventScroll:true});
  }
@@ -208,16 +245,18 @@ function question(){
 function finish(r){
  clearInterval(timer);round=null;let best=false;
  if(r.mode!=="review"){const line={correct:r.correct,ms:r.ms,answerOnly:true},history=records.scores[r.mode];const previous=history.find(entry=>entry.answerOnly===true);best=!previous||compare(line,previous)<0;history.push(line);history.sort(compare);history.splice(50);save()}
- screen(r.mode,r.mode==="all"?"日本一周！":best?"今までで いちばんいい記録！":"ゴール！");
+ screen(r.mode,best?"じこベスト！":r.mode==="all"?"日本一周！":"ゴール！");
  body.firstElementChild.classList.add("with-companions","companions-finish");
  body.firstElementChild.insertAdjacentHTML("beforeend",companions(r.mode==="all"?"finish":"cheer"));
- body.insertAdjacentHTML("beforeend",'<p class="stat">'+r.correct+' / '+r.order.length+'</p><p>せいかいした数　・　解答（かいとう）タイム '+clock(r.ms)+'</p>');
+ body.insertAdjacentHTML("beforeend",'<dl class="result-stats"><div><dt>せいかいした数</dt><dd class="stat">'+r.correct+' / '+r.order.length+'</dd></div><div><dt>タイム</dt><dd>'+clock(r.ms)+'</dd></div></dl>');
  if(storageError)body.insertAdjacentHTML("beforeend",'<p class="warn">このブラウザには きろくを残せません。せっていで、ファイルに残せます。</p>');
  if(r.missed.length){
-  body.insertAdjacentHTML("beforeend",'<h2>今回まちがえた県</h2><p>'+r.missed.map(ruby).join("・")+'</p>');
-  button("今回のまちがいを もう一度",()=>begin("review",r.missed));
+  body.insertAdjacentHTML("beforeend",'<h2>今回まちがえた都道府県</h2><p class="result-missed">'+r.missed.map(ruby).join("・")+'</p>');
  }
- button("もう一度あそぶ",()=>begin(r.mode,r.order));button("タイトルへ",menu);
+ const actions=document.createElement("div");actions.className="result-actions";body.append(actions);
+ if(r.missed.length)button("今回のまちがいを もう一度",()=>begin("review",r.missed),actions,"btn primary");
+ button("もう一度あそぶ",()=>begin(r.mode,r.order),actions,r.missed.length?"btn":"btn primary");
+ button("タイトルへ",menu,actions);
  if(r.mode!=="review")window.offerRanking(r);
 }
 function rankings(mode="ten"){
@@ -231,21 +270,28 @@ function rankings(mode="ten"){
  }
  const history=records.scores[mode];
  const best=history.find(e=>e.answerOnly===true)??history[0];
- const summary=document.createElement("p");
- summary.textContent="じぶんのベスト　"+(best?best.correct+"問正解　"+clock(best.ms)+(best.answerOnly===true?"":"（旧タイム）"):"まだ きろくがありません");
+ const summary=document.createElement("section");
+ summary.className="personal-best";
+ summary.innerHTML='<h2>じぶんのベスト</h2><p>'+(best?'<strong>'+best.correct+'問正解　'+clock(best.ms)+'</strong>'+(best.answerOnly===true?"":"（旧タイム）"):"まだ きろくがありません")+'</p>';
  body.append(summary);
- body.insertAdjacentHTML("beforeend","<h2>みんなの順位</h2>");
- const standings=document.createElement("div");
- body.append(standings);
+ const board=document.createElement("section");
+ board.className="rank-standings";
+ board.innerHTML="<h2>みんなの順位</h2><div></div>";
+ body.append(board);
+ const standings=board.lastElementChild;
  void window.monthlyBoard(mode,standings);
 }
 function settings(){
  screen("settings","音と きろく");button("セーブ・復元コード",()=>window.openCloudSave());button("ゲームの音　"+(records.sound?"オン":"オフ"),()=>{records.sound=!records.sound;save();chime(true);settings()});
  button("ランキングの なまえ",()=>window.editRankingName());
- body.insertAdjacentHTML("beforeend","<p>このブラウザに記録を保存します。機種変更の前に、きろくを ファイルに残すしてね。</p>");
+ body.insertAdjacentHTML("beforeend","<p>このブラウザに記録を保存します。機種変更の前に、きろくを ファイルに残してね。</p>");
  button("きろくを ファイルに残す",()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kairi-prefecture-quest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
- body.insertAdjacentHTML("beforeend",'<label class="file">ファイルから きろくを もどす<input type="file" accept=".json,application/json"></label><p role="status" id="restore"></p><a href="about.html">ゲーム紹介・地図の出典</a>');
- body.querySelector("input").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの きろくに 入れかえる？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));save();$("#restore").textContent=storageError?"読みこんだよ。このブラウザには きろくを残せません。":"きろくを もどしました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
+ const picker=document.createElement("input");
+ picker.type="file";picker.accept=".json,application/json";picker.hidden=true;
+ body.append(picker);
+ button("ファイルから きろくを もどす",()=>{picker.value="";picker.click()});
+ body.insertAdjacentHTML("beforeend",'<p role="status" id="restore"></p><a href="about.html">ゲーム紹介・地図の出典</a>');
+ picker.onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの きろくに 入れかえる？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));save();$("#restore").textContent=storageError?"読みこんだよ。このブラウザには きろくを残せません。":"きろくを もどしました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
 }
 home.querySelectorAll("button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==="learn")learnMenu();else if(m==="rank")rankings();else if(m==="settings")settings();else begin(m)});
 
