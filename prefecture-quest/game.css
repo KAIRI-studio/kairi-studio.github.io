@@ -261,3 +261,7 @@ button img,#home img{-webkit-user-drag:none}
 .ranking-name-dialog [data-save]{-webkit-appearance:none;appearance:none;min-height:44px;background:#584178;color:#fff;border-color:#584178;font-weight:700;touch-action:manipulation}
 .ranking-name-dialog [data-cancel]{-webkit-appearance:none;appearance:none;min-height:44px;color:#163553;touch-action:manipulation}
 .ranking-name-dialog [role="status"]:empty{display:none}
+
+#panel .ranking-name-setting{display:grid;gap:3px;justify-items:start;text-align:left;padding:9px 12px}
+.ranking-name-setting strong{font-size:1.1em;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.ranking-name-setting small{color:#40586c;font-weight:400}
