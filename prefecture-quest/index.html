@@ -383,8 +383,40 @@ function valid(s){
   return s?.version===1&&group(s.seen)&&group(s.missed)&&typeof s.sound==="boolean"&&["ten","all"].every(m=>Array.isArray(s.scores?.[m])&&s.scores[m].length<=50&&s.scores[m].every(e=>Number.isInteger(e.correct)&&e.correct>=0&&e.correct<=(m==="ten"?10:47)&&Number.isSafeInteger(e.ms)&&e.ms>=0));
 }
 let records=fresh(), storageError=false;
-try{const s=JSON.parse(localStorage.getItem(keys.store));if(valid(s))records=s;}catch{storageError=true}
-function save(){try{localStorage.setItem(keys.store,JSON.stringify(records));document.dispatchEvent(new Event("kairi-save"));}catch{storageError=true}}
+function readRecords(){
+ const raw=localStorage.getItem(keys.store);
+ if(raw===null)return fresh();
+ const value=JSON.parse(raw);
+ if(!valid(value))throw Error("invalid save");
+ return value;
+}
+try{records=readRecords()}catch{storageError=true}
+// Update the UI immediately, but apply only this operation to the newest saved record.
+let pendingWrites=0;
+function save(change){
+ change(records);
+ if(storageError)return;
+ pendingWrites++;
+ function commit(){
+  if(storageError)return;
+  const latest=readRecords();
+  change(latest);
+  localStorage.setItem(keys.store,JSON.stringify(latest));
+  if(pendingWrites===1)records=latest;
+  document.dispatchEvent(new Event("kairi-save"));
+ }
+ function failed(){storageError=true}
+ function done(){pendingWrites--}
+ try{
+  if(navigator.locks)return navigator.locks.request(keys.store,commit).catch(failed).finally(done);
+  commit();
+ }catch{failed()}
+ done();
+}
+window.addEventListener("storage",event=>{
+ if(event.key!==keys.store||storageError||pendingWrites)return;
+ try{records=readRecords();syncTitleMusic()}catch{storageError=true}
+});
 function add(list,id){if(!list.includes(id))list.push(id)}
 function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const $=s=>document.querySelector(s), body=$("#body"), home=$("#home"),panel=$("#panel");
@@ -512,8 +544,7 @@ function playSound(name){
  void effect.clip.play().catch(()=>{});
 }
 function setGameSound(enabled){
- records.sound=enabled;
- save();
+ save(s=>{s.sound=enabled});
  if(!enabled)Object.values(effects).forEach(stopEffect);
  syncTitleMusic();
 }
@@ -702,7 +733,7 @@ function learnMenu(){
  });
 }
 function learn(id){
- add(records.seen,id);save();screen("learn",ruby(id),regions[region(id)]);
+ save(s=>add(s.seen,id));screen("learn",ruby(id),regions[region(id)]);
  body.firstElementChild.classList.add("with-companions");
  body.firstElementChild.insertAdjacentHTML("beforeend",companions("map"));
  map(id,learn,id,0,region(id));const row=document.createElement("div");row.className="compact";body.append(row);
@@ -750,8 +781,13 @@ function question(){
  showQuizTime(r,r.elapsed);
  if(r.index===r.order.length-1){clearInterval(timer);r.ms=Math.round(r.elapsed)}
  const ok=n===id;playSound(ok?"correct":"wrong");
- if(ok){r.correct++;if(r.mode==="review")records.missed=records.missed.filter(x=>x!==id)}else{add(r.missed,id);add(records.missed,id)}
- save();svg.querySelector('[data-code="'+id+'"]')?.classList.add("target");if(!ok)svg.querySelector('[data-code="'+n+'"]')?.classList.add("wrong");
+ if(ok){
+  r.correct++;
+  if(r.mode==="review")save(s=>{s.missed=s.missed.filter(x=>x!==id)});
+ }else{
+  add(r.missed,id);save(s=>add(s.missed,id));
+ }
+ svg.querySelector('[data-code="'+id+'"]')?.classList.add("target");if(!ok)svg.querySelector('[data-code="'+n+'"]')?.classList.add("wrong");
  body.firstElementChild.querySelector('.companions').className='companions companions-'+(ok?'cheer':'map');
  svg.showAnswerMarks(id,ok?0:n);
  svg.parentElement.classList.add("has-answer");
@@ -767,7 +803,7 @@ function question(){
 }
 function finish(r){
  clearInterval(timer);round=null;let best=false;
- if(r.mode!=="review"){const line={correct:r.correct,ms:r.ms,answerOnly:true},history=records.scores[r.mode];const previous=history.find(entry=>entry.answerOnly===true);best=!previous||compare(line,previous)<0;history.push(line);history.sort(compare);history.splice(50);save()}
+ if(r.mode!=="review"){const line={correct:r.correct,ms:r.ms,answerOnly:true},history=records.scores[r.mode];const previous=history.find(entry=>entry.answerOnly===true);best=!previous||compare(line,previous)<0;save(s=>{const list=s.scores[r.mode];list.push(line);list.sort(compare);list.splice(50)})}
  screen(r.mode,best?"じこベスト！":r.mode==="all"?"日本一周！":"ゴール！");
  body.firstElementChild.classList.add("with-companions","companions-finish");
  body.firstElementChild.insertAdjacentHTML("beforeend",companions(r.mode==="all"?"finish":"cheer"));
@@ -820,7 +856,7 @@ function settings(){
  body.append(picker);
  button("ファイルから きろくを もどす",()=>{picker.value="";picker.click()});
  body.insertAdjacentHTML("beforeend",'<p role="status" id="restore"></p><button class="btn" onclick="credits.showModal()">地図の出典</button>');
- picker.onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの きろくに 入れかえる？"))return;records=data;Object.values(records.scores).forEach(a=>a.sort(compare));setGameSound(records.sound);$("#restore").textContent=storageError?"読みこんだよ。このブラウザには きろくを残せません。":"きろくを もどしました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
+ picker.onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(!valid(data))throw Error();if(!confirm("このファイルの きろくに 入れかえる？"))return;Object.values(data.scores).forEach(a=>a.sort(compare));await save(s=>{s.seen=[...data.seen];s.missed=[...data.missed];s.sound=data.sound;s.scores={ten:[...data.scores.ten],all:[...data.scores.all]}});if(!records.sound)Object.values(effects).forEach(stopEffect);syncTitleMusic();$("#restore").textContent=storageError?"読みこんだよ。このブラウザには きろくを残せません。":"きろくを もどしました。"}catch{$("#restore").textContent="都道府県クエストの記録ファイルを選んでね。"}};
 }
 home.querySelectorAll(".title-menu button").forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==="learn")learnMenu();else if(m==="rank")rankings();else if(m==="settings")settings();else begin(m)});
 
