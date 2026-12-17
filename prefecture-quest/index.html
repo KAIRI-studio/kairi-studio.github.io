@@ -297,7 +297,8 @@ button img,#home img{-webkit-user-drag:none}
 .quest-shutter span:first-child{top:0;transform:translateY(-101%)}
 .quest-shutter span:last-child{bottom:0;transform:translateY(101%)}
 @media(prefers-reduced-motion:reduce){.quest-brand,.quest-brand img,.quest-intro-card h1,.quest-intro-actions{animation:none}}
-</style><link rel="preload" as="image" href="answer-reactions.webp"></head><body><div class="title-scene" aria-hidden="true"></div>
+</style><link rel="preload" as="image" href="answer-reactions.webp"><script src="/castor/analytics.js?v=family3" data-site="prefecture-quest" defer></script>
+</head><body><div class="title-scene" aria-hidden="true"></div>
 <button type="button" class="quest-brand" id="quest-brand" aria-label="KAIRI studio。タップでタイトルへ"><img src="https://kairi-studio.github.io/kuku-collect/assets/kairi-studio-logo.png" alt="KAIRI studio"></button>
 <section class="quest-intro" id="quest-intro" aria-label="都道府県クエストのタイトル" inert><div class="quest-intro-card">
 <div class="title-petals" aria-hidden="true"><i style="--left:3%;--fall:7s;--delay:-0.0s;--drift:16px;--size:7px"></i><i style="--left:40%;--fall:8s;--delay:-3.1s;--drift:27px;--size:9px"></i><i style="--left:77%;--fall:9s;--delay:-6.2s;--drift:38px;--size:11px"></i><i style="--left:14%;--fall:10s;--delay:-0.2s;--drift:49px;--size:13px"></i><i style="--left:51%;--fall:11s;--delay:-3.3s;--drift:16px;--size:15px"></i><i style="--left:88%;--fall:7s;--delay:-6.4s;--drift:27px;--size:7px"></i><i style="--left:25%;--fall:8s;--delay:-0.4s;--drift:38px;--size:9px"></i><i style="--left:62%;--fall:9s;--delay:-3.5s;--drift:49px;--size:11px"></i><i style="--left:99%;--fall:10s;--delay:-6.6s;--drift:16px;--size:13px"></i><i style="--left:36%;--fall:11s;--delay:-0.6s;--drift:27px;--size:15px"></i><i style="--left:73%;--fall:7s;--delay:-3.7s;--drift:38px;--size:7px"></i><i style="--left:10%;--fall:8s;--delay:-6.8s;--drift:49px;--size:9px"></i><i style="--left:47%;--fall:9s;--delay:-0.8s;--drift:16px;--size:11px"></i><i style="--left:84%;--fall:10s;--delay:-3.9s;--drift:27px;--size:13px"></i><i style="--left:21%;--fall:11s;--delay:-7.0s;--drift:38px;--size:15px"></i><i style="--left:58%;--fall:7s;--delay:-1.0s;--drift:49px;--size:7px"></i><i style="--left:95%;--fall:8s;--delay:-4.1s;--drift:16px;--size:9px"></i><i style="--left:32%;--fall:9s;--delay:-7.2s;--drift:27px;--size:11px"></i></div>
@@ -718,6 +719,7 @@ function begin(mode,reviewIds=records.missed){
  const order=shuffle(mode==="review"?reviewIds:ids).slice(0,mode==="ten"?10:47);
  if(!order.length){screen(mode,"おさらいは ばっちり！");body.insertAdjacentHTML("beforeend","<p>まちがえた都道府県が、ここに集まるよ。</p>");button("10問にチャレンジ",()=>begin("ten"));return}
  round={mode,order,index:0,correct:0,missed:[],elapsed:0,questionStarted:null,answered:false,tapFirst:Math.random()<.5};enlarged=true;question();
+ window.castorAnalytics?.event("game_start");
  clearInterval(timer);
  timer=setInterval(()=>{if(round&&!pausedRound&&round.questionStarted!==null)showQuizTime(round,round.elapsed+performance.now()-round.questionStarted)},200);
 }
