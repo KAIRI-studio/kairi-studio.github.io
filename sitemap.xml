@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kairi-studio.github.io/</loc></url>
-  <url><loc>https://kairi-studio.github.io/castor/privacy.html</loc></url>
-  <url><loc>https://kairi-studio.github.io/castor/kanji-quest.html</loc></url>
+  <url><loc>https://kairi-studio.github.io/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://kairi-studio.github.io/castor/privacy.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://kairi-studio.github.io/castor/kanji-quest.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://kairi-studio.github.io/castor/cactus-factory.html</loc></url>
   <url><loc>https://kairi-studio.github.io/castor/sengoku-yokai.html</loc></url>
   <url><loc>https://kairi-studio.github.io/castor/kuku-collect.html</loc></url>
   <url><loc>https://kairi-studio.github.io/castor/abc-renshu.html</loc></url>
   <url><loc>https://kairi-studio.github.io/castor/typing-kitchen.html</loc></url>
-  <url><loc>https://kairi-studio.github.io/prefecture-quest/guide.html</loc></url>
+  <url><loc>https://kairi-studio.github.io/prefecture-quest/guide.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://kairi-studio.github.io/about/</loc></url>
-  <url><loc>https://kairi-studio.github.io/prints/</loc></url>
+  <url><loc>https://kairi-studio.github.io/prints/</loc><lastmod>2026-12-19</lastmod></url>
 </urlset>
