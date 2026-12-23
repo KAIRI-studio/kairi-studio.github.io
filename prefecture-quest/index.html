@@ -882,13 +882,21 @@ window.visualViewport?.addEventListener("resize",fitGamePanel);
 "use strict";
 (()=>{
  let connection;
+ // Keep slow SDK/auth/server requests from leaving the ranking screen stuck.
+ function withTimeout(promise,ms){
+  let timer;
+  const timeout=new Promise((_,reject)=>{
+   timer=setTimeout(()=>reject(Object.assign(new Error("Ranking request timed out"),{code:"ranking/timeout"})),ms);
+  });
+  return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
+ }
  const month=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit"}).format(new Date());
  function connect(){
-  connection??=Promise.all(["app","auth","firestore"].map(m=>import("https://www.gstatic.com/firebasejs/12.18.0/firebase-"+m+".js"))).then(async([apps,auths,db])=>{
+  connection??=withTimeout(Promise.all(["app","auth","firestore"].map(m=>import("https://www.gstatic.com/firebasejs/12.18.0/firebase-"+m+".js"))).then(async([apps,auths,db])=>{
    const app=apps.initializeApp({projectId:"castor-kanji-quest-8def2",apiKey:"AIzaSyC_pFjqjfzpxexW9t4swhaNJoXZOlDeDbc",appId:"1:314149178071:web:17ff623bf02b5f59babe92"},"prefecture-ranking");
    const auth=auths.getAuth(app);await auth.authStateReady();if(!auth.currentUser)await auths.signInAnonymously(auth);
    return {db,store:db.getFirestore(app),uid:auth.currentUser.uid};
-  }).catch(e=>{connection=null;throw e});return connection;
+  }),10000).catch(e=>{connection=null;throw e});return connection;
  }
  const nameKey="kairi.prefectureQuest.rankingName";
  let playerName="";
@@ -978,9 +986,11 @@ window.visualViewport?.addEventListener("resize",fitGamePanel);
   status.textContent="読み込み中…";
   standings.append(status);
   try{
-   const {db,store}=await connect();
-   const ref=db.collection(store,"prefectureBoards",month()+"-"+mode,"entries");
-   const snap=await db.getDocsFromServer(db.query(ref,db.orderBy("value","desc"),db.limit(50)));
+   const snap=await withTimeout((async()=>{
+    const {db,store}=await connect();
+    const ref=db.collection(store,"prefectureBoards",month()+"-"+mode,"entries");
+    return db.getDocsFromServer(db.query(ref,db.orderBy("value","desc"),db.limit(50)));
+   })(),12000);
    if(!standings.isConnected)return;
    status.textContent=snap.empty?"今月の記録はまだありません。":"今月の上位 "+snap.size+"人";
    if(snap.empty)return;
@@ -996,9 +1006,12 @@ window.visualViewport?.addEventListener("resize",fitGamePanel);
     }
    });
    standings.append(table);
-  }catch{
+  }catch(error){
    if(!standings.isConnected)return;
-   status.textContent="月間ランキングを読み込めませんでした。";
+   console.warn("Prefecture ranking read failed:",error?.code||"unknown");
+   status.textContent=error?.code==="ranking/timeout"
+    ?"読み込みに時間がかかっています。もう一度おためしください。"
+    :"月間ランキングを読み込めませんでした。";
    button("読みなおす",()=>void window.monthlyBoard(mode,standings),standings);
   }
  };
