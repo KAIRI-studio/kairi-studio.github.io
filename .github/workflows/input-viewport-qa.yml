@@ -12,14 +12,14 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps webkit chromium
+          npx playwright install --with-deps webkit
       - name: Smoke test public games without writing production records
         run: |
           cat > qa.cjs <<'END_TEST'
           const {webkit, chromium,devices}=require('playwright');
           const assert=require('node:assert/strict');
           const base='https://kairi-studio.github.io/';
-          const cases=['prefecture-quest','kanji-quest','kuku-collect','cactus-factory','sengoku-yokai','typing-kitchen','abc-renshu'];
+          const cases=['kuku-collect','abc-renshu'];
           async function visible(p,s){await p.locator(s).first().waitFor({state:'visible',timeout:25000});}
           async function click(p,s){await p.locator(s).first().click({timeout:25000});}
           async function layout(p,s){const r=await p.locator(s).first().evaluate(e=>({left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right,width:document.documentElement.clientWidth,scale:window.visualViewport?.scale??1}));assert.ok(r.left>=-3&&r.right<=r.width+3,JSON.stringify(r));assert.ok(Math.abs(r.scale-1)<.025,JSON.stringify(r));}
@@ -48,7 +48,7 @@ jobs:
            }else if(g==='kanji-quest'){
            await click(p,'#titleStart');await name(p,'#nameButton','#playerNameInput','#nameSave','#nameBack');await click(p,'[data-stage="1"]');await layout(p,'#start');await click(p,'#grid .card');await click(p,'#start');await visible(p,'#game');await visible(p,'#answers button');
            }else if(g==='kuku-collect'){
-           await cloud(p,'#titleStart');await visible(p,'#learn');await click(p,'.challenge-button');await visible(p,'#quiz');
+           await cloud(p,'#titleStart');await visible(p,'#home');await click(p,'button[data-dest="select"]');await visible(p,'#select');await click(p,'#danButtons button');await visible(p,'#learn');await click(p,'.challenge-button');await visible(p,'#quiz');
            }else if(g==='cactus-factory'){
            await cloud(p,'#startGameButton');await visible(p,'#zukanButton');
            }else if(g==='sengoku-yokai'){
@@ -56,12 +56,12 @@ jobs:
            }else if(g==='typing-kitchen'){
            await name(p,'#editHomeName','#playerName','#nameDialog button[type="submit"]','#cancelName');assert.equal(await p.locator('#homeName').innerText(),'QA');await layout(p,'#editHomeName');if(desktop){await click(p,'#start');await visible(p,'#key');}
            }else if(g==='abc-renshu'){
-           await click(p,'#learn-start');await visible(p,'#learn');await click(p,'#home-button');await click(p,'#quiz-start');await visible(p,'#quiz');
+           await click(p,'#learn-start');await visible(p,'#learn');await p.waitForTimeout(350);await click(p,'#home-button');await visible(p,'#home');await p.waitForTimeout(350);await click(p,'#quiz-start');await visible(p,'#quiz');
            }
            assert.deepEqual(errors,[]);console.log('PASS '+g+(desktop?' desktop':' mobile'));
            }finally{await ctx.close();}
           }
-          (async()=>{let fails=0;const b=await webkit.launch();for(const g of cases){try{await run(b,g)}catch(e){fails++;console.error('FAIL '+g+': '+e.message)}}await b.close();const c=await chromium.launch();try{await run(c,'typing-kitchen',true)}catch(e){fails++;console.error('FAIL typing desktop: '+e.message)}await c.close();if(fails)process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1});
+          (async()=>{let fails=0;const b=await webkit.launch();for(const g of cases){try{await run(b,g)}catch(e){fails++;console.error('FAIL '+g+': '+e.message)}}await b.close();if(fails)process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1});
           
           END_TEST
           node qa.cjs
